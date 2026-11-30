@@ -1,0 +1,238 @@
+const state = { options: null, lastResult: null };
+
+const elements = {
+  form: document.querySelector("#experiment-form"),
+  drill: document.querySelector("#drill"),
+  feature: document.querySelector("#feature"),
+  outcome: document.querySelector("#outcome"),
+  draftYear: document.querySelector("#draft-year"),
+  season: document.querySelector("#season"),
+  button: document.querySelector("#run-button"),
+  status: document.querySelector("#data-status"),
+  error: document.querySelector("#error-state"),
+  loading: document.querySelector("#loading-state"),
+  title: document.querySelector("#experiment-title"),
+  sample: document.querySelector("#sample-pill"),
+  featureR: document.querySelector("#feature-r"),
+  featureN: document.querySelector("#feature-n"),
+  featureCi: document.querySelector("#feature-ci"),
+  fortyR: document.querySelector("#forty-r"),
+  fortyCi: document.querySelector("#forty-ci"),
+  players: document.querySelector("#player-count"),
+  plot: document.querySelector("#scatter-plot"),
+  rows: document.querySelector("#player-rows"),
+  axisNote: document.querySelector("#axis-note"),
+  tableNote: document.querySelector("#table-note"),
+};
+
+function formatNumber(value, digits = 2) {
+  return Number.isFinite(value) ? value.toFixed(digits) : "—";
+}
+
+function formatCorrelation(value) {
+  return Number.isFinite(value) ? value.toFixed(3) : "—";
+}
+
+function formatInterval(interval) {
+  if (!Array.isArray(interval) || interval.length !== 2) return "No interval";
+  return `95% interval ${formatCorrelation(interval[0])} to ${formatCorrelation(interval[1])}`;
+}
+
+function showError(message) {
+  elements.error.textContent = message;
+  elements.error.hidden = false;
+}
+
+function clearError() {
+  elements.error.hidden = true;
+  elements.error.textContent = "";
+}
+
+function setLoading(isLoading) {
+  elements.loading.hidden = !isLoading;
+  elements.button.disabled = isLoading || !state.options;
+  elements.button.textContent = isLoading ? "Running" : "Run experiment";
+}
+
+function addOptions(select, values, labeler) {
+  for (const value of values) {
+    const option = document.createElement("option");
+    option.value = typeof value === "object" ? value.id : value;
+    option.textContent = labeler(value);
+    select.append(option);
+  }
+}
+
+async function fetchJson(url) {
+  const response = await fetch(url);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.detail || `Request failed with status ${response.status}`);
+  return body;
+}
+
+async function initialize() {
+  try {
+    const status = await fetchJson("/api/status");
+    renderStatus(status);
+    if (!status.ready) {
+      showError("The data root is incomplete. Use the synthetic fixture or attach competition data.");
+      return;
+    }
+    const options = await fetchJson("/api/options");
+    state.options = options;
+    renderOptions(options);
+    setControlsEnabled(true);
+    await runExperiment();
+  } catch (error) {
+    renderStatus({ mode: "missing", ready: false, data_root: "Unavailable" });
+    showError(error.message);
+  }
+}
+
+function renderStatus(status) {
+  const strong = elements.status.querySelector("strong");
+  const mode = status.mode === "fixture" ? "Synthetic fixture" : status.mode === "data" ? "Competition data" : "Data missing";
+  strong.textContent = `${mode} · ${status.data_root}`;
+  elements.status.classList.toggle("ready", Boolean(status.ready));
+  elements.status.classList.toggle("warning", !status.ready);
+}
+
+function renderOptions(options) {
+  addOptions(elements.drill, options.drills, drill => drill);
+  addOptions(elements.feature, options.features, feature => feature.label);
+  addOptions(elements.outcome, options.outcomes, outcome => outcome.label);
+  addOptions(elements.draftYear, options.draft_years, year => year);
+  addOptions(elements.season, options.seasons, season => season);
+  elements.drill.value = options.drills.includes(options.default_drill) ? options.default_drill : options.drills[0];
+  elements.feature.value = "mean_speed_gain_after_turn";
+  elements.outcome.value = "mean_player_get_off";
+}
+
+function setControlsEnabled(enabled) {
+  for (const control of [elements.drill, elements.feature, elements.outcome, elements.draftYear, elements.season]) {
+    control.disabled = !enabled;
+  }
+  elements.button.disabled = !enabled;
+}
+
+async function runExperiment() {
+  clearError();
+  setLoading(true);
+  const params = new URLSearchParams({
+    drill: elements.drill.value,
+    feature: elements.feature.value,
+    outcome: elements.outcome.value,
+  });
+  if (elements.draftYear.value) params.set("draft_year", elements.draftYear.value);
+  if (elements.season.value) params.set("season", elements.season.value);
+  try {
+    const result = await fetchJson(`/api/experiment?${params}`);
+    state.lastResult = result;
+    renderExperiment(result);
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function renderExperiment(result) {
+  const report = result.report;
+  elements.title.textContent = `${result.feature.label} → ${result.outcome.label}`;
+  elements.sample.textContent = `${report.players} players · ${report.feature.rows} pairs`;
+  elements.featureR.textContent = formatCorrelation(report.feature.correlation);
+  elements.featureN.textContent = report.feature.rows;
+  elements.featureCi.textContent = formatInterval(report.feature.interval_95);
+  elements.fortyR.textContent = formatCorrelation(report.forty_baseline.correlation);
+  elements.fortyCi.textContent = `${formatInterval(report.forty_baseline.interval_95)} · ${report.forty_baseline.rows} rows`;
+  elements.players.textContent = report.players;
+  elements.axisNote.textContent = `x: ${result.feature.label}; y: ${result.outcome.label}`;
+  elements.tableNote.textContent = result.table_truncated ? `First ${result.rows.length} of ${result.row_count} rows.` : `${result.row_count} rows.`;
+  renderPlot(result);
+  renderRows(result);
+}
+
+function numericRows(result) {
+  const feature = result.feature.id;
+  const outcome = result.outcome.id;
+  return result.rows.filter(row => Number.isFinite(row[feature]) && Number.isFinite(row[outcome]));
+}
+
+function scale(value, min, max, start, end) {
+  if (max === min) return (start + end) / 2;
+  return start + ((value - min) / (max - min)) * (end - start);
+}
+
+function renderPlot(result) {
+  const rows = numericRows(result);
+  if (rows.length < 2) {
+    elements.plot.innerHTML = `<div class="chart-empty">Not enough numeric rows for a plot.</div>`;
+    return;
+  }
+  const feature = result.feature.id;
+  const outcome = result.outcome.id;
+  const width = 860;
+  const height = 360;
+  const left = 58;
+  const right = 24;
+  const top = 22;
+  const bottom = 48;
+  const xs = rows.map(row => row[feature]);
+  const ys = rows.map(row => row[outcome]);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minY = Math.min(...ys);
+  const maxY = Math.max(...ys);
+  const x = value => scale(value, minX, maxX, left, width - right);
+  const y = value => scale(value, minY, maxY, height - bottom, top);
+  const gridYs = [0, 0.25, 0.5, 0.75, 1].map(part => top + part * (height - top - bottom));
+  const points = rows.map(row => {
+    const cx = x(row[feature]);
+    const cy = y(row[outcome]);
+    const label = `${row.display_name}: feature ${formatNumber(row[feature])}, outcome ${formatNumber(row[outcome])}`;
+    return `<circle class="point" cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="6"><title>${escapeHtml(label)}</title></circle>`;
+  }).join("");
+  elements.plot.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">
+      ${gridYs.map(gy => `<line class="grid-line" x1="${left}" y1="${gy}" x2="${width - right}" y2="${gy}"></line>`).join("")}
+      <line class="axis-line" x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}"></line>
+      <line class="axis-line" x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}"></line>
+      <text class="axis" x="${left}" y="${height - 15}">${formatNumber(minX)}</text>
+      <text class="axis" x="${width - right}" y="${height - 15}" text-anchor="end">${formatNumber(maxX)}</text>
+      <text class="axis" x="8" y="${y(maxY).toFixed(2)}">${formatNumber(maxY)}</text>
+      <text class="axis" x="8" y="${y(minY).toFixed(2)}">${formatNumber(minY)}</text>
+      ${points}
+    </svg>`;
+}
+
+function renderRows(result) {
+  const feature = result.feature.id;
+  const outcome = result.outcome.id;
+  if (!result.rows.length) {
+    elements.rows.innerHTML = `<tr><td colspan="7" class="empty-cell">The join returned no rows.</td></tr>`;
+    return;
+  }
+  elements.rows.innerHTML = result.rows.slice(0, 20).map(row => `
+    <tr>
+      <td><strong>${escapeHtml(row.display_name)}</strong><br><small>${escapeHtml(row.college || "")}</small></td>
+      <td>${escapeHtml(row.position || "—")}</td>
+      <td class="numeric">${formatNumber(row[feature])}</td>
+      <td class="numeric">${formatNumber(row[outcome])}</td>
+      <td class="numeric">${formatNumber(row.forty)}</td>
+      <td class="numeric">${row.valid_attempts}</td>
+      <td class="numeric">${row.player_play_rows}</td>
+    </tr>`).join("");
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>'"]/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
+  })[character]);
+}
+
+elements.form.addEventListener("submit", event => {
+  event.preventDefault();
+  runExperiment();
+});
+
+initialize();

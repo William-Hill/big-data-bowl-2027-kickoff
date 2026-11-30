@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: bdb2027-experiment-bench
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/status
+    envVars:
+      - key: BDB2027_DATA_ROOT
+        value: /app/data/fixture

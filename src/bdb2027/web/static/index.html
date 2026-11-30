@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Big Data Bowl Experiment Bench</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="control-panel" aria-label="Experiment controls">
+      <div class="brand-block">
+        <p class="eyebrow">RenderATL × Cognition</p>
+        <h1>Big Data Bowl<br>Experiment Bench</h1>
+        <p class="lede">Test one movement hypothesis against one playing outcome. Inspect the evidence before you trust the number.</p>
+      </div>
+
+      <section class="status-card" id="data-status" aria-live="polite">
+        <span class="status-label">Data status</span>
+        <strong>Loading</strong>
+      </section>
+
+      <form id="experiment-form" class="controls">
+        <label>
+          Combine drill
+          <select id="drill" name="drill" disabled></select>
+        </label>
+        <label>
+          Movement feature
+          <select id="feature" name="feature" disabled></select>
+        </label>
+        <label>
+          Playing outcome
+          <select id="outcome" name="outcome" disabled></select>
+        </label>
+        <div class="two-column">
+          <label>
+            Draft year
+            <select id="draft-year" name="draft_year" disabled>
+              <option value="">All years</option>
+            </select>
+          </label>
+          <label>
+            Season
+            <select id="season" name="season" disabled>
+              <option value="">All seasons</option>
+            </select>
+          </label>
+        </div>
+        <button id="run-button" type="submit" disabled>Run experiment</button>
+      </form>
+
+      <section class="method-note">
+        <h2>Read this first</h2>
+        <p>Correlation is not causation. Check position, role, sample size, and missing data before any claim.</p>
+      </section>
+    </aside>
+
+    <section class="results-panel" aria-label="Experiment results">
+      <header class="results-header">
+        <div>
+          <p class="eyebrow">First-link analysis</p>
+          <h2 id="experiment-title">Prepare the bench</h2>
+        </div>
+        <span class="sample-pill" id="sample-pill">No rows</span>
+      </header>
+
+      <div id="error-state" class="error-state" hidden></div>
+      <div id="loading-state" class="loading-state" hidden>
+        <span></span><span></span><span></span>
+      </div>
+
+      <section class="metric-grid" id="metric-grid">
+        <article class="metric-card wide">
+          <span>Feature correlation</span>
+          <strong id="feature-r">—</strong>
+          <small id="feature-ci">Run an experiment</small>
+        </article>
+        <article class="metric-card">
+          <span>Feature rows</span>
+          <strong id="feature-n">—</strong>
+          <small>Numeric pairs</small>
+        </article>
+        <article class="metric-card">
+          <span>Forty baseline</span>
+          <strong id="forty-r">—</strong>
+          <small id="forty-ci">Stopwatch comparison</small>
+        </article>
+        <article class="metric-card">
+          <span>Players</span>
+          <strong id="player-count">—</strong>
+          <small>Joined rows</small>
+        </article>
+      </section>
+
+      <section class="chart-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Evidence shape</p>
+            <h3>Feature versus outcome</h3>
+          </div>
+          <p id="axis-note">Each point is one player.</p>
+        </div>
+        <div id="scatter-plot" class="scatter-plot" role="img" aria-label="Scatter plot of movement feature versus outcome"></div>
+      </section>
+
+      <section class="table-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Player rows</p>
+            <h3>Inspect the join</h3>
+          </div>
+          <p id="table-note">Rows appear after a run.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Position</th>
+                <th>Feature</th>
+                <th>Outcome</th>
+                <th>Forty</th>
+                <th>Attempts</th>
+                <th>Plays</th>
+              </tr>
+            </thead>
+            <tbody id="player-rows">
+              <tr><td colspan="7" class="empty-cell">No experiment yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ The competition data is not in this repo. The license is CC BY-NC 4.0. Each atte
 - Generic drill phase measurements at 10 Hz.
 - A first exploratory link script.
 - A notebook skeleton and a writeup outline.
+- A FastAPI Experiment Bench for interactive hypothesis checks.
 - Agent instructions for Devin Cloud sessions.
 
 ## Before the workshop
@@ -36,7 +37,7 @@ Run these commands from the repo root:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -e '.[dev,data,analysis]'
+.venv/bin/python -m pip install -e '.[dev,data,analysis,web]'
 cp .env.example .env
 ```
 
@@ -60,6 +61,15 @@ The fixture files are fictional. They copy the file layout, not the real measure
 .venv/bin/python scripts/check_data.py --data-root data/fixture --joins
 .venv/bin/python -m pytest
 ```
+
+## Run the Experiment Bench
+
+```sh
+.venv/bin/python scripts/write_fixture_data.py --data-root data/fixture
+BDB2027_DATA_ROOT=data/fixture .venv/bin/uvicorn bdb2027.web.app:app --reload
+```
+
+Open `http://localhost:8000`. The app uses fixture data by default. Read `docs/web-platform.md` for the API, Docker path, Render deployment path, and teaching sequence.
 
 ## Teaching files
 
@@ -114,7 +124,9 @@ Open `notebooks/big_data_bowl_2027_starter.ipynb`. Move the useful parts into a 
 | `scripts/download_data.py` | Kaggle download and extraction |
 | `scripts/check_data.py` | Schema checks and data map |
 | `scripts/first_link.py` | First-link command |
+| `src/bdb2027/web/` | FastAPI service, adapter, and static interface |
 | `tests/` | Tests on synthetic fixture files |
+| `docs/web-platform.md` | Web platform run and deployment guide |
 | `docs/workshop-plan.md` | Facilitator plan |
 | `docs/writeup-outline.md` | Competition writeup skeleton |
 

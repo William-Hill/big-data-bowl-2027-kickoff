@@ -10,7 +10,7 @@ maintenance:
   - name: Install the project
     run: |
       .venv/bin/python -m pip install --upgrade pip
-      .venv/bin/python -m pip install -e '.[dev,data,analysis]'
+      .venv/bin/python -m pip install -e '.[dev,data,analysis,web]'
   - name: Write fixture data
     run: .venv/bin/python scripts/write_fixture_data.py --data-root data/fixture
 
@@ -28,3 +28,14 @@ knowledge:
     contents: |
       Set KAGGLE_USERNAME and KAGGLE_KEY in Devin secrets or .env. Then run:
       .venv/bin/python scripts/download_data.py
+  - name: web-smoke
+    contents: |
+      BDB2027_DATA_ROOT=data/fixture .venv/bin/python - <<'PY'
+      from fastapi.testclient import TestClient
+      from bdb2027.web.app import create_app
+      client = TestClient(create_app("data/fixture"))
+      assert client.get("/api/status").status_code == 200
+      assert client.get("/api/options").status_code == 200
+      assert client.get("/api/experiment").status_code == 200
+      print("WEB_SMOKE_PASS")
+      PY

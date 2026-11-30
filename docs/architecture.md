@@ -13,6 +13,8 @@ This map uses the `codebase-design` vocabulary: module, interface, implementatio
 | `bdb2027.first_link` | Join features to outcomes and write a report | Outcome aggregation, correlation, and CSV output | The workshop exercise has one deep path |
 | `bdb2027.data_map` | Inspect files and write the data map | Schema checks, counts, join checks, and Markdown output | Facilitators can validate clones quickly |
 | `bdb2027.fixtures` | Write synthetic fixture files | Fictional competition-shaped CSV data | Tests do not need licensed data |
+| `bdb2027.web.service` | Run first-link experiments and return plain data | Option discovery, experiment execution, and result caching | The web adapter stays thin and tests do not need HTTP |
+| `bdb2027.web.app` | FastAPI routes and static files | HTTP translation and error mapping | The service stays independent from FastAPI |
 
 ## Design review
 
