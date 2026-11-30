@@ -139,7 +139,7 @@
     ctx.stroke();
     D.text(ctx, F.play.label, 94, 562, { size: 24, weight: 800, font: D.MONO });
     D.text(ctx, `${F.play.clock} · ${F.play.situation}`, 906, 562, { size: 24, weight: 800, color: D.COLORS.hero, align: "right", font: D.MONO });
-    D.text(ctx, "Illustrative reconstruction from public play-by-play · not tracking data", 465, 1384, { size: 20, weight: 700, color: D.COLORS.ink, align: "center" });
+    D.text(ctx, "Illustrative paths · not tracking data", 465, 1384, { size: 20, weight: 700, color: D.COLORS.ink, align: "center" });
     ctx.restore();
   }
 
@@ -210,7 +210,7 @@
     ctx.fillRect(0, 0, D.WIDTH, 520);
     if (t >= 29.5) return;
     D.text(ctx, "BIG DATA BOWL 2027 · WORKSHOP", 70, 262, { size: 30, weight: 800, color: D.COLORS.offense });
-    const tag = t < 10 ? ["PUBLIC DATA", D.COLORS.offense] : t < 19.5 ? ["RECONSTRUCTION", D.COLORS.hero] : ["EXPLORATORY", D.COLORS.hero];
+    const tag = t < 10 ? ["PLACEHOLDER", D.COLORS.offense] : t < 19.5 ? ["RECONSTRUCTION", D.COLORS.hero] : ["EXPLORATORY", D.COLORS.hero];
     D.pill(ctx, tag[0], 930, 264, { size: 24, align: "right", color: tag[1] });
     HEADLINES.forEach(([start, end, lines]) => {
       const alpha = (start === 0 ? 1 : D.progress(t, start, start + 0.35)) * (1 - D.progress(t, end - 0.2, end + 0.15));
