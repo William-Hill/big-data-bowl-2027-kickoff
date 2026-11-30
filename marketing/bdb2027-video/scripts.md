@@ -35,6 +35,22 @@ Post copy: "A 40 time is one number. Tracking data shows the whole move. Join th
 
 Post copy: "Want to enter the NFL Big Data Bowl 2027? In 2.5 hours, map the data, measure one drill, build one exploratory link, and start a notebook. Bring Python 3.12 and a Kaggle account. Register: [LUMA LINK]. All visuals use synthetic data."
 
+## Feature cut: 36 seconds, real player (LinkedIn first)
+
+Built as `prototype/index.html?cut=feature`. Facts: nflverse, CC BY 4.0. Dots: illustrative reconstruction.
+
+| Time | On screen | Voiceover |
+|---|---|---|
+| 0.0-3.0 | "Fast in shorts. Fast on Sundays?" Timer counts to 4.47 on a 40-yard lane | Fast in shorts. Fast on Sundays? |
+| 3.0-7.0 | JAMES PEARCE JR. · EDGE · TENNESSEE · R1 PICK 26. Cards: 31 in vertical, 10' 3" broad, 6' 5" 245 | James Pearce Jr. ran a 4.47 at the 2025 NFL Combine. |
+| 7.0-10.0 | 10 Hz dots on the lane and a speed curve. Tag: ILLUSTRATIVE 10 Hz SAMPLES · NOT HIS SENSOR DATA | Now combine sensors track every step. |
+| 10.0-19.5 | Dots fly onto the field. Scorebug: 2025 · WEEK 10 · ATL at IND · Q3 10:28 · 3RD & 13. #27 bends the edge. SACK -12 YDS, FORCED FUMBLE, ATL RECOVERS, PLAY EPA -3.97 | Week 10, 2025. Third and 13. Pearce bends the edge, strips the ball, and Atlanta takes it away. |
+| 19.5-25.0 | "What links the combine to Sundays?" A dashed line from the 4.47 card to the sack, with "?". Quote of the 2027 question | Big Data Bowl 2027 asks: what in the combine predicts this? |
+| 25.0-29.5 | 10.5 sacks in 2025. Pills: n = 1 player, EXPLORATORY | But one player is a sample of one. You need the whole draft class. |
+| 29.5-36.0 | Workshop card, three steps, REGISTER ON LUMA, credits | Find the link at our workshop. Big Data Bowl 2027. Register on Luma. |
+
+A 15-20 second version of this cut keeps 0-3, the play from 12.3-18.6, the question, and the CTA.
+
 ## Voiceover notes
 
 - Say "forty" as a word. Say "n" as "the sample size" in voiceover; show "n" on screen.

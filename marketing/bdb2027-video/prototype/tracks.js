@@ -102,10 +102,10 @@
   }
 
   // Every player starts from rest at the snap. Sample each synthetic player at 10 Hz, like tracking data, with a small seeded wobble.
-  function makePlay(seed) {
+  function sampleRoster(roster, playSeconds, seed) {
     const random = seededRandom(seed);
-    const frameCount = Math.round(PLAY_SECONDS * TRACKING_HZ) + 1;
-    return ROSTER.map((player, index) => {
+    const frameCount = Math.round(playSeconds * TRACKING_HZ) + 1;
+    return roster.map((player, index) => {
       const phase = random() * Math.PI * 2;
       const frames = [];
       for (let frame = 0; frame < frameCount; frame += 1) {
@@ -123,8 +123,10 @@
     });
   }
 
+  const makePlay = (seed) => sampleRoster(ROSTER, PLAY_SECONDS, seed);
+
   function positionAt(player, seconds) {
-    const exact = Math.min(Math.max(seconds, 0), PLAY_SECONDS) * TRACKING_HZ;
+    const exact = Math.min(Math.max(seconds, 0), (player.frames.length - 1) / TRACKING_HZ) * TRACKING_HZ;
     const k = Math.min(Math.floor(exact), player.frames.length - 2);
     const u = exact - k;
     const a = player.frames[k], b = player.frames[k + 1];
@@ -138,5 +140,6 @@
     cohort: makeCohort(42, 2027),
     play: makePlay(22),
     positionAt,
+    sampleRoster,
   };
 })(window);

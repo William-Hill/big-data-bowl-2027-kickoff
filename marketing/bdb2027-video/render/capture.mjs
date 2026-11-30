@@ -3,6 +3,7 @@
 //   node capture.mjs --fps 60 --out FILE      -> custom frame rate or output path
 //   node capture.mjs --stills 0.6,4,9.5       -> PNG stills in ../out/stills/
 //   node capture.mjs --luma lu.ma/your-event  -> CTA label
+//   node capture.mjs --cut feature            -> 36 s public-facts cut (../out/bdb2027-feature-draft.mp4)
 // Set CHROME_PATH to use a specific Chromium build. FFmpeg must be on PATH.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -16,7 +17,8 @@ const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const fps = Number(flag("--fps", 30));
 const outDir = resolve(here, "..", "out");
-const output = resolve(flag("--out", join(outDir, "bdb2027-short-draft.mp4")));
+const cut = flag("--cut", "short");
+const output = resolve(flag("--out", join(outDir, `bdb2027-${cut}-draft.mp4`)));
 const stills = flag("--stills", "");
 const luma = flag("--luma", "");
 
@@ -35,6 +37,7 @@ function findChromium() {
 const page_url = new URL(pathToFileURL(resolve(here, "..", "prototype", "index.html")));
 page_url.searchParams.set("capture", "1");
 if (luma) page_url.searchParams.set("luma", luma);
+if (cut !== "short") page_url.searchParams.set("cut", cut);
 
 const browser = await chromium.launch({ executablePath: findChromium() });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
@@ -49,7 +52,7 @@ const frameAt = async (seconds) => {
 if (stills) {
   mkdirSync(join(outDir, "stills"), { recursive: true });
   for (const seconds of stills.split(",").map(Number)) {
-    const file = join(outDir, "stills", `frame-${seconds.toFixed(2).padStart(5, "0")}s.png`);
+    const file = join(outDir, "stills", `${cut}-${seconds.toFixed(2).padStart(5, "0")}s.png`);
     writeFileSync(file, await frameAt(seconds));
     console.log(file);
   }

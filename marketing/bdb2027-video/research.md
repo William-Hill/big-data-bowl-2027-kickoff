@@ -36,6 +36,19 @@ Checked on 2026-11-30. The reference the requester saw in private X favorites wa
 4. Frame-by-frame capture into FFmpeg for deterministic renders.
 5. 9:16 safe areas and a hook that reads without sound.
 
+## Public facts for the feature cut
+
+| Fact | Value | Source | License |
+|---|---|---|---|
+| 2027 question | "Uncover non-obvious linkages between Combine sensor tracking and regular-season NFL game performance" | [Kaggle competition overview](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027) | Quoted, high-level |
+| James Pearce Jr. Combine | 4.47 s 40, 31 in vertical, 123 in broad, 6-5, 245, EDGE, Tennessee, R1 pick 26 ATL | [nflverse combine release](https://github.com/nflverse/nflverse-data/releases/tag/combine) | CC BY 4.0, credit on screen |
+| The play | 2025 week 10, ATL at IND, Q3 10:28, 3rd & 13 at ATL 23. Sack for -12 by Pearce, forced fumble, ATL recovers at ATL 44. EPA -3.97 | [nflverse pbp release](https://github.com/nflverse/nflverse-data/releases/tag/pbp), game `2025_10_ATL_IND` | CC BY 4.0, credit on screen |
+| Season | 10.5 regular-season sacks in 2025 (12 sack plays) | nflverse pbp 2025, summed `sack_player_name` and half sacks | CC BY 4.0 |
+
+The player paths in the feature cut are drawn by hand to match these public facts. They are not tracking data. No public tracking coordinates for this play were found, and the competition tracking files must not be used in public assets.
+
+The NGS/AWS ad style is matched with generic elements only: a dark field, glowing dots, a scorebug, and callout cards. The cut uses no NFL, AWS, Next Gen Stats, or team logos, and no broadcast footage.
+
 ## Unresolved license questions
 
 1. Can the video say "NFL Big Data Bowl" and show the Kaggle name? Both are trademarks. Confirm with the NFL Football Operations contact before paid promotion.
@@ -43,3 +56,6 @@ Checked on 2026-11-30. The reference the requester saw in private X favorites wa
 3. Music and voiceover licenses are not chosen. Pick a royalty-free track with a license that covers paid social ads on LinkedIn, Instagram, and TikTok.
 4. Fonts: the prototype falls back to system fonts. Pick a font with an OFL or commercial license before the final render.
 5. If a later version wants a real public play description from nflverse, add CC BY 4.0 credit in the post copy.
+- Real player name and likeness: confirm that a promotional video may name James Pearce Jr. Publicity rights may need NFLPA or player approval.
+- nflverse play-by-play is derived from NFL sources. Confirm that CC BY 4.0 credit is enough for a promotional asset.
+- Team names and "NFL Combine" wording: confirm that naming teams and the Combine in an ad is acceptable without marks.

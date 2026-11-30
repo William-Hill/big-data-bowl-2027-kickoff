@@ -68,34 +68,41 @@
     ctx.restore();
   }
 
-  function field(ctx, alpha, reveal) {
+  // yardsToGoal: distance from the line of scrimmage to the goal the offense attacks (up the frame).
+  function field(ctx, alpha, reveal, { yardsToGoal = 100 - SCRIMMAGE_YARD_LINE, firstDown = 10 } = {}) {
     if (alpha <= 0) return;
+    const parity = (n) => ((n % 2) + 2) % 2;
     ctx.save();
     ctx.globalAlpha = alpha;
-    for (let yard = -60; yard < 60; yard += 5) {
+    const offset = ((yardsToGoal % 5) + 5) % 5;
+    for (let yard = -65 + offset; yard < 65; yard += 5) {
       const top = SCRIMMAGE_Y - (yard + 5) * YARD;
-      ctx.fillStyle = Math.abs(yard / 5) % 2 === 0 ? COLORS.turf : COLORS.turfAlt;
+      ctx.fillStyle = parity((yardsToGoal - yard) / 5) === 0 ? COLORS.turf : COLORS.turfAlt;
       ctx.fillRect(0, top, WIDTH, 5 * YARD + 1);
+    }
+    if (yardsToGoal < 60) {
+      ctx.fillStyle = "rgba(255, 159, 90, 0.16)";
+      ctx.fillRect(0, SCRIMMAGE_Y - (yardsToGoal + 10) * YARD, WIDTH, 10 * YARD);
     }
     const drawn = clamp(reveal);
     ctx.strokeStyle = COLORS.chalk;
     ctx.fillStyle = COLORS.chalk;
     for (let yard = -50; yard <= 50; yard += 1) {
       const y = SCRIMMAGE_Y - yard * YARD;
-      if (y < -20 || y > HEIGHT + 20) continue;
+      const toGoal = yardsToGoal - yard;
+      if (y < -20 || y > HEIGHT + 20 || toGoal < -10) continue;
       const lineFraction = clamp(drawn * 1.4 - Math.abs(yard) / 80);
-      if (yard % 5 === 0) {
-        ctx.lineWidth = 3;
+      if (toGoal % 5 === 0) {
+        ctx.lineWidth = toGoal === 0 ? 7 : 3;
         ctx.beginPath();
         ctx.moveTo(WIDTH / 2 - (WIDTH / 2) * lineFraction, y);
         ctx.lineTo(WIDTH / 2 + (WIDTH / 2) * lineFraction, y);
         ctx.stroke();
-      } else if (lineFraction > 0) {
+      } else if (lineFraction > 0 && toGoal > 0) {
         for (const hashYard of [0.6, 23.58, 29.72, 52.7]) ctx.fillRect(hashYard * YARD - 9, y - 1.5, 18, 3);
       }
-      const yardLine = SCRIMMAGE_YARD_LINE + yard;
-      if (yard % 10 === 0 && yardLine > 0 && yardLine < 100 && lineFraction > 0.5) {
-        const label = String(yardLine <= 50 ? yardLine : 100 - yardLine);
+      if (toGoal % 10 === 0 && toGoal > 0 && toGoal < 100 && lineFraction > 0.5) {
+        const label = String(Math.min(toGoal, 100 - toGoal));
         for (const [x, angle] of [[12 * YARD, -Math.PI / 2], [41.3 * YARD, Math.PI / 2]]) {
           ctx.save();
           ctx.translate(x, y);
@@ -114,8 +121,8 @@
     ctx.stroke();
     ctx.strokeStyle = `rgba(255, 216, 77, ${0.75 * lineOfScrimmage})`;
     ctx.beginPath();
-    ctx.moveTo(0, SCRIMMAGE_Y - 10 * YARD);
-    ctx.lineTo(WIDTH, SCRIMMAGE_Y - 10 * YARD);
+    ctx.moveTo(0, SCRIMMAGE_Y - firstDown * YARD);
+    ctx.lineTo(WIDTH, SCRIMMAGE_Y - firstDown * YARD);
     ctx.stroke();
     ctx.restore();
   }
@@ -144,6 +151,7 @@
     ctx.strokeStyle = "rgba(6, 17, 29, 0.85)";
     ctx.stroke();
     if (label && radius >= 13) {
+      if (label.length > 2) radius *= 0.8;
       text(ctx, label, x, y + radius * 0.36, { size: radius * 0.95, weight: 800, color: "#06111d", align: "center" });
     }
     ctx.restore();
