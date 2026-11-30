@@ -6,7 +6,7 @@
   const P = global.PublicFacts.player;
   const LANE = { left: 110, right: 930, y: 880 };
   const TAU = 0.7;
-  // A smooth acceleration model that covers 40 yards in the public 4.47 s. It is not his sensor data.
+  // A smooth acceleration model that covers 40 yards in the listed 40 time. It is not his sensor data.
   const TOP_SPEED = 40 / (P.forty - TAU * (1 - Math.exp(-P.forty / TAU)));
   const yardsAt = (s) => TOP_SPEED * (s - TAU * (1 - Math.exp(-s / TAU)));
   const speedAt = (s) => TOP_SPEED * (1 - Math.exp(-s / TAU));

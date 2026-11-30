@@ -14,19 +14,19 @@
   const HEADLINES = [
     [0, 7.0, ["Fast in shorts.", "Fast on Sundays?"]],
     [7.0, 10.0, ["Combine sensors", "track every step."]],
-    [10.0, 19.5, ["Week 10, 2025.", "3rd & 13."]],
+    [10.0, 19.5, ["One play.", "3rd & 13."]],
     [19.5, 25.0, ["What links the", "combine to Sundays?"]],
     [25.0, 29.5, ["One player", "is n = 1."]],
   ];
   const CAPTIONS = [
     [0.0, 2.9, "Fast in shorts. Fast on Sundays?"],
-    [3.0, 4.9, "James Pearce Jr. ran a 4.47"],
+    [3.0, 4.9, "He ran a 4.52"],
     [4.9, 6.9, "at the 2025 NFL Combine."],
     [7.0, 9.9, "Now combine sensors track every step."],
-    [10.0, 12.2, "Week 10, 2025. Third and 13."],
-    [12.3, 15.3, "Pearce bends the edge,"],
+    [10.0, 12.2, "Third and 13."],
+    [12.3, 15.3, "He bends the edge,"],
     [15.4, 16.8, "strips the ball,"],
-    [16.9, 18.6, "and Atlanta takes it away."],
+    [16.9, 18.6, "and the defense takes it away."],
     [19.5, 22.1, "Big Data Bowl 2027 asks:"],
     [22.2, 24.9, "what in the combine predicts this?"],
     [25.0, 27.1, "But one player is a sample of one."],
@@ -97,9 +97,9 @@
     };
     pop(`SACK  ${F.play.sackYards} YDS`, R.STRIP_SECONDS, at(R.quarterback, R.STRIP_SECONDS), -330, -30, D.COLORS.hero);
     pop("FORCED FUMBLE", R.STRIP_SECONDS + 0.25, at(R.quarterback, R.STRIP_SECONDS), -330, 30, D.COLORS.hero);
-    pop(`ATL RECOVERS · #${F.play.recoveredBy}`, R.RECOVERY_SECONDS, at(R.recoverer, R.RECOVERY_SECONDS), 40, 10, D.COLORS.defense);
+    pop(`DEFENSE RECOVERS · #${F.play.recoveredBy}`, R.RECOVERY_SECONDS, at(R.recoverer, R.RECOVERY_SECONDS), 40, 10, D.COLORS.defense);
     const epa = D.progress(t, 18.4, 18.8) * out;
-    if (epa > 0) D.pill(ctx, `PLAY EPA (IND)  ${F.play.epa.toFixed(2)}`, 110, 1340, { size: 26, color: D.COLORS.offense });
+    if (epa > 0) D.pill(ctx, `PLAY EPA  ${F.play.epa.toFixed(2)}`, 110, 1340, { size: 26, color: D.COLORS.offense });
   }
 
   function readout(ctx, t) {
@@ -119,7 +119,7 @@
     ctx.fillStyle = D.COLORS.panel;
     ctx.fill();
     ctx.stroke();
-    D.text(ctx, `#${F.player.jersey} ${F.player.position} · ATL`, box.x + 22, box.y + 40, { size: 22, weight: 800, color: D.COLORS.hero });
+    D.text(ctx, `#${F.player.jersey} ${F.player.position}`, box.x + 22, box.y + 40, { size: 22, weight: 800, color: D.COLORS.hero });
     D.text(ctx, F.player.shortName, box.x + 22, box.y + 84, { size: 34, weight: 900 });
     D.text(ctx, `COMBINE 40  ${F.player.forty.toFixed(2)} s`, box.x + 22, box.y + 126, { size: 24, weight: 800, font: D.MONO });
     D.text(ctx, "path: reconstruction", box.x + 22, box.y + 168, { size: 22, weight: 600, color: D.COLORS.muted });
@@ -158,7 +158,7 @@
     ctx.lineWidth = 4;
     ctx.stroke();
     D.text(ctx, "COMBINE 40", chip.x + 24, chip.y + 40, { size: 22, weight: 800, color: D.COLORS.muted });
-    D.text(ctx, "4.47 s", chip.x + 24, chip.y + 98, { size: 50, weight: 900, color: D.COLORS.hero, font: D.MONO });
+    D.text(ctx, `${F.player.forty.toFixed(2)} s`, chip.x + 24, chip.y + 98, { size: 50, weight: 900, color: D.COLORS.hero, font: D.MONO });
     const start = { x: chip.x + 150, y: chip.y + 120 }, bend = { x: 760, y: 860 };
     const curve = (u) => ({ x: (1 - u) ** 2 * start.x + 2 * (1 - u) * u * bend.x + u ** 2 * sack.x, y: (1 - u) ** 2 * start.y + 2 * (1 - u) * u * bend.y + u ** 2 * sack.y });
     ctx.setLineDash([14, 12]);

@@ -1,5 +1,5 @@
 // An illustrative reconstruction of one public play-by-play row. These are hand-drawn paths, not tracking data:
-// the only fixed points are the public facts (3rd & 13 at ATL 23, sack at ATL 35, fumble touched at ATL 41, recovery at ATL 44).
+// the only fixed points are the public facts (3rd & 13, sack for -12, fumble touched at -18, recovery at -21).
 (function (global) {
   "use strict";
 
@@ -29,7 +29,7 @@
     { label: "FS", side: "defense", path: [[0, 20, 13.5], [1, 20.6, 15], [2.4, 22.6, 17], [3.6, 23.4, 13], [5, 24.4, 4]] },
     { label: "SS", side: "defense", path: [[0, 33.5, 13], [1, 33, 15], [2.4, 30.6, 16.4], [3.6, 29, 12], [5, 28, 3]] },
   ];
-  // After the strip the ball pops loose, is touched near ATL 41, and is recovered near ATL 44.
+  // After the strip the ball pops loose, is touched near -18, and is recovered near -21.
   const LOOSE_BALL = [[3.15, C - 3.1, -12.1], [3.6, C - 1.6, -15], [4.0, C - 0.6, -18], [4.4, C - 0.1, -20.4], [4.6, C, -21]];
   const play = global.SyntheticData.sampleRoster(ROSTER, PLAY_SECONDS, 27);
 
