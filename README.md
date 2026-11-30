@@ -24,6 +24,13 @@ The competition data is not in this repo. The license is CC BY-NC 4.0. Each atte
 
 ## Setup
 
+Clone:
+
+```sh
+git clone https://github.com/William-Hill/big-data-bowl-2027-kickoff.git
+```
+
+
 Run these commands from the repo root:
 
 ```sh

@@ -11,7 +11,7 @@
     "lumaUrl": "",
     "prepNote": "Create a Kaggle account and install Python 3.12.",
     "recordingNote": "Not recorded",
-    "repoNote": "Start here. Clone the repo and use fixture data first.",
+    "repoNote": "Start here. Clone https://github.com/William-Hill/big-data-bowl-2027-kickoff.",
     "projectId": "big-data-bowl-2027-starter",
     "promise": "In 2.5 hours, map the data, measure one drill, build one exploratory link, and start a notebook.",
     "summary": "A data-science workshop for the NFL Big Data Bowl 2027 competition.",
@@ -66,7 +66,6 @@
       "The repo is ready for local verification. GitHub publication is pending."
     ],
     "nextSteps": [
-      "Publish the repository",
       "Verify the Devin Cloud environment blueprint",
       "Test the full data download before the event"
     ],
@@ -80,7 +79,7 @@
     "id": "big-data-bowl-2027-starter",
     "title": "Big Data Bowl 2027 starter",
     "status": "planned",
-    "repoUrl": "",
+    "repoUrl": "https://github.com/William-Hill/big-data-bowl-2027-kickoff",
     "starterBranch": "workshop-starter",
     "instructorBranch": "instructor-demo",
     "solutionBranch": "workshop-solution",
@@ -95,7 +94,6 @@
     "submissionSupport": "Notebook skeleton and writeup outline",
     "definitionOfDone": "Attendee validates the data, measures one drill, creates one exploratory link, and starts a notebook.",
     "missingInfo": [
-      "Public GitHub repo URL",
       "Full competition data download test"
     ]
   },
