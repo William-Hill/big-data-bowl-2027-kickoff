@@ -29,11 +29,11 @@ Run these commands from the repo root:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -e '.[dev]'
+.venv/bin/python -m pip install -e '.[dev,data,analysis]'
 cp .env.example .env
 ```
 
-Edit `.env`. Set `KAGGLE_USERNAME` and `KAGGLE_KEY`. Keep the default `BDB2027_DATA_ROOT=data` when the data must live inside this repo.
+Edit `.env`. Set `KAGGLE_API_TOKEN`, or set `KAGGLE_USERNAME` and `KAGGLE_KEY`. Keep the default `BDB2027_DATA_ROOT=data` when the data must live inside this repo.
 
 ## Download and check the data
 
@@ -69,10 +69,10 @@ Run the download and schema checks. Read `docs/data-map.md`. Ask Devin to explai
 
 ### Lab 2: Split one drill into phases
 
-Choose one exact `drill_name` from `combine_tracking.csv`. Then run:
+Choose one exact `drill_name` from `combine_tracking.csv`. Match the drill to the position and outcome. Then run:
 
 ```sh
-.venv/bin/python scripts/first_link.py BACK_PEDAL_AND_TRANSITION_45_DEGREE_REACTION
+.venv/bin/python scripts/first_link.py PASS_RUSH_DRILL --outcome mean_player_get_off
 ```
 
 The command writes `outputs/first-link.csv`. Inspect the phase logic in `src/bdb2027/drill_phases.py`. Plot one attempt before you trust the feature.

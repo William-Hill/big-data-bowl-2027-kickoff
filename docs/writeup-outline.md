@@ -29,3 +29,8 @@ Report missing data, small samples, measurement error, and leakage risks. State 
 ## 7. Next step
 
 Name the next validation or visualization. Keep the step small enough for one week.
+
+
+## License and attribution
+
+The competition data uses CC BY-NC 4.0. Add the competition name, Kaggle source, license name, and license link in the public notebook and writeup. Do not publish raw row-level extracts. Confirm that your use is noncommercial before publication.

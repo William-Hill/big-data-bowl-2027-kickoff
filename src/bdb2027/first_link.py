@@ -5,11 +5,11 @@ establish causation, control for position or role, or replace a competition-grad
 """
 import csv
 import math
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 from bdb2027.drill_phases import attempt_summaries, player_feature_summary
-from bdb2027.tables import iterate_player_play_rows
+from bdb2027.tables import iterate_player_play_rows, load_games
 from bdb2027.tracking import iterate_combine_tracking_rows
 
 MINIMUM_CORRELATION_ROWS = 3
@@ -31,25 +31,77 @@ def pearson_correlation(pairs):
     return numerator / (denominator_x * denominator_y), len(clean)
 
 
-def summarize_player_play(data_root_directory=None, seasons=None):
-    """Return simple player_play outcome counts keyed by nfl_id.
+def float_or_none(value):
+    """Return a finite float, or None for a missing or invalid value."""
+    if value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
 
-    The function scans player_play.csv once and keeps only aggregate counts. Extend these outcomes after you choose a
-    football question.
+
+def regular_season_game_ids(data_root_directory=None, seasons=None):
+    """Return regular-season game ids."""
+    games = load_games(data_root_directory, columns=["season", "season_type"], seasons=seasons)
+    return frozenset(game_id for game_id, row in games.items() if row.get("season_type") == "REG")
+
+
+def summarize_player_play(data_root_directory=None, seasons=None):
+    """Return opportunity-normalized player_play outcomes keyed by nfl_id.
+
+    The starter supports two performance outcomes: mean get-off for pass rushers and mean separation for route
+    runners. Coverage counts remain as context. Rows from non-regular-season games and penalty-nullified plays are
+    excluded.
     """
-    columns = ["game_id", "play_id", "nfl_id", "pass_result", "team_coverage_man_zone"]
-    summaries = defaultdict(Counter)
-    rows = iterate_player_play_rows(data_root_directory, columns=columns, seasons=seasons)
+    columns = [
+        "game_id", "play_id", "nfl_id", "team_abbr", "possession_team", "pass_result",
+        "play_nullified_by_penalty", "team_coverage_man_zone", "separation_at_pass_forward", "player_get_off",
+    ]
+    regular_games = regular_season_game_ids(data_root_directory, seasons)
+    summaries = defaultdict(lambda: defaultdict(float))
+    rows = iterate_player_play_rows(data_root_directory, columns=columns, game_ids=regular_games)
     for row in rows:
+        if row.get("play_nullified_by_penalty") == "Y":
+            continue
         nfl_id = row["nfl_id"]
-        summaries[nfl_id]["player_play_rows"] += 1
+        outcome = summaries[nfl_id]
+        outcome["player_play_rows"] += 1
         if row.get("pass_result") is not None:
-            summaries[nfl_id]["pass_play_rows"] += 1
+            outcome["pass_play_rows"] += 1
         if row.get("team_coverage_man_zone") == "ZONE_COVERAGE":
-            summaries[nfl_id]["zone_coverage_rows"] += 1
+            outcome["zone_coverage_rows"] += 1
         if row.get("team_coverage_man_zone") == "MAN_COVERAGE":
-            summaries[nfl_id]["man_coverage_rows"] += 1
-    return {nfl_id: dict(counts) for nfl_id, counts in summaries.items()}
+            outcome["man_coverage_rows"] += 1
+
+        defense_pass = row.get("team_abbr") != row.get("possession_team") and row.get("pass_result") is not None
+        get_off = float_or_none(row.get("player_get_off"))
+        if defense_pass and get_off is not None:
+            outcome["pass_rush_rows"] += 1
+            outcome["player_get_off_sum"] += get_off
+
+        separation = float_or_none(row.get("separation_at_pass_forward"))
+        offense_route = row.get("team_abbr") == row.get("possession_team")
+        if offense_route and separation is not None:
+            outcome["route_rows"] += 1
+            outcome["separation_sum"] += separation
+
+    result = {}
+    for nfl_id, outcome in summaries.items():
+        row = dict(outcome)
+        rush_rows = int(row.pop("pass_rush_rows", 0))
+        get_off_sum = row.pop("player_get_off_sum", 0.0)
+        route_rows = int(row.pop("route_rows", 0))
+        separation_sum = row.pop("separation_sum", 0.0)
+        for count_name in ("player_play_rows", "pass_play_rows", "zone_coverage_rows", "man_coverage_rows"):
+            row[count_name] = int(row.get(count_name, 0))
+        row["pass_rush_rows"] = rush_rows
+        row["mean_player_get_off"] = None if rush_rows == 0 else get_off_sum / rush_rows
+        row["route_rows"] = route_rows
+        row["mean_separation_at_pass_forward"] = None if route_rows == 0 else separation_sum / route_rows
+        result[nfl_id] = row
+    return result
 
 
 def drill_feature_rows(drill_name, data_root_directory=None, draft_years=None):
@@ -73,6 +125,10 @@ def join_feature_rows(feature_rows, outcome_rows, combine_rows):
             "pass_play_rows": outcomes.get("pass_play_rows", 0),
             "zone_coverage_rows": outcomes.get("zone_coverage_rows", 0),
             "man_coverage_rows": outcomes.get("man_coverage_rows", 0),
+            "pass_rush_rows": outcomes.get("pass_rush_rows", 0),
+            "mean_player_get_off": outcomes.get("mean_player_get_off"),
+            "route_rows": outcomes.get("route_rows", 0),
+            "mean_separation_at_pass_forward": outcomes.get("mean_separation_at_pass_forward"),
         })
     return joined
 
@@ -89,7 +145,16 @@ def write_joined_csv(rows, output_path):
     return output_path
 
 
-def first_link_report(joined_rows, feature_name="mean_speed_gain_after_turn", outcome_name="zone_coverage_rows"):
+def fisher_z_interval(correlation, rows):
+    """Return a 95 percent Fisher-z interval for one Pearson correlation."""
+    if correlation is None or rows < 4 or abs(correlation) >= 1.0:
+        return None
+    z_score = math.atanh(correlation)
+    half_width = 1.96 / math.sqrt(rows - 3)
+    return math.tanh(z_score - half_width), math.tanh(z_score + half_width)
+
+
+def first_link_report(joined_rows, feature_name="mean_speed_gain_after_turn", outcome_name="mean_player_get_off"):
     """Return sample sizes and correlations for a movement feature and the forty-yard dash."""
     feature_pairs = [(row.get(feature_name), row.get(outcome_name)) for row in joined_rows]
     forty_pairs = [(None if row.get("forty") is None else -row["forty"], row.get(outcome_name)) for row in joined_rows]
@@ -98,8 +163,17 @@ def first_link_report(joined_rows, feature_name="mean_speed_gain_after_turn", ou
     return {
         "feature_name": feature_name,
         "outcome_name": outcome_name,
-        "feature": {"correlation": feature_correlation, "rows": feature_n},
-        "forty_baseline": {"correlation": forty_correlation, "rows": forty_n, "sign": "negated so faster is larger"},
+        "feature": {
+            "correlation": feature_correlation,
+            "rows": feature_n,
+            "interval_95": fisher_z_interval(feature_correlation, feature_n),
+        },
+        "forty_baseline": {
+            "correlation": forty_correlation,
+            "rows": forty_n,
+            "interval_95": fisher_z_interval(forty_correlation, forty_n),
+            "sign": "negated so faster is larger",
+        },
         "players": len(joined_rows),
-        "warning": "Exploratory correlation only. Report uncertainty and inspect position, role, and missing data.",
+        "warning": "Exploratory correlation only. Inspect position, role, opportunity count, and missing data.",
     }

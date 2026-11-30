@@ -24,27 +24,24 @@ class KaggleDownloadError(RuntimeError):
     """The download or extraction did not produce the expected files."""
 
 
-def credentials():
-    """Return Kaggle credentials from the environment or .env."""
+def download_environment():
+    """Return the Kaggle CLI environment for one explicit credential mode."""
     load_dotenv()
-    username = os.environ.get(KAGGLE_USERNAME_VARIABLE)
-    token = os.environ.get(KAGGLE_KEY_VARIABLE)
-    if not username or not token:
-        raise KaggleDownloadError(f"Set {KAGGLE_USERNAME_VARIABLE} and {KAGGLE_KEY_VARIABLE} in .env.")
-    return username, token
-
-
-def download_environment(username, token):
-    """Return the Kaggle CLI environment without printing or storing the token."""
     environment = dict(os.environ)
-    environment.pop(KAGGLE_KEY_VARIABLE, None)
-    environment[KAGGLE_USERNAME_VARIABLE] = username
-    environment[KAGGLE_API_TOKEN_VARIABLE] = token
-    return environment
+    if os.environ.get(KAGGLE_API_TOKEN_VARIABLE):
+        return environment
+    if os.environ.get(KAGGLE_USERNAME_VARIABLE) and os.environ.get(KAGGLE_KEY_VARIABLE):
+        return environment
+    raise KaggleDownloadError(
+        f"Set {KAGGLE_API_TOKEN_VARIABLE}, or set {KAGGLE_USERNAME_VARIABLE} and {KAGGLE_KEY_VARIABLE}, in .env."
+    )
 
 
 def kaggle_executable():
     """Return the Kaggle CLI path."""
+    local = Path(sys.executable).with_name("kaggle")
+    if local.is_file():
+        return str(local)
     found = shutil.which("kaggle")
     if found:
         return found
@@ -112,9 +109,8 @@ def main(argument_list=None):
     download_directory.mkdir(parents=True, exist_ok=True)
     try:
         if not arguments.skip_download:
-            username, token = credentials()
             command = [kaggle_executable(), "competitions", "download", COMPETITION_SLUG, "-p", str(download_directory)]
-            completed = subprocess.run(command, env=download_environment(username, token), check=False)
+            completed = subprocess.run(command, env=download_environment(), check=False)
             if completed.returncode != 0:
                 raise KaggleDownloadError(f"The Kaggle download failed with exit code {completed.returncode}.")
         zip_path = download_directory / ZIP_FILE_NAME

@@ -37,11 +37,14 @@ RELATIVE_PATHS = (
 )
 REQUIRED_COLUMNS = {
     PLAYERS_RELATIVE_PATH: {"nfl_id", "draft_year", "nfl_position"},
-    COMBINE_RESULTS_RELATIVE_PATH: {"nfl_id", "draft_year"},
-    COMBINE_TRACKING_RELATIVE_PATH: {"nfl_id", "draft_year", "time", "drill_name", "attempt", "x", "y", "s", "dir"},
+    COMBINE_RESULTS_RELATIVE_PATH: {"nfl_id", "draft_year", "forty"},
+    COMBINE_TRACKING_RELATIVE_PATH: {"nfl_id", "event_id", "draft_year", "time", "drill_name", "attempt", "x", "y", "s", "dir"},
     GAMES_RELATIVE_PATH: {"game_id", "season", "season_type"},
     PLAYER_CAREER_SUCCESSES_RELATIVE_PATH: {"nfl_id"},
-    PLAYER_PLAY_RELATIVE_PATH: {"game_id", "play_id", "nfl_id"},
+    PLAYER_PLAY_RELATIVE_PATH: {
+        "game_id", "play_id", "nfl_id", "team_abbr", "possession_team", "pass_result",
+        "play_nullified_by_penalty", "team_coverage_man_zone", "separation_at_pass_forward", "player_get_off",
+    },
 }
 for _season in GAME_TRACKING_SEASONS:
     REQUIRED_COLUMNS[game_tracking_relative_path(_season)] = {"game_id", "play_id", "nfl_id", "time", "x", "y", "s", "dir"}

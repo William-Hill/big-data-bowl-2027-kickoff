@@ -21,10 +21,15 @@ def data_file_path(relative_path, data_root_directory=None):
     pure_path = PurePosixPath(relative_path)
     if pure_path.is_absolute() or PARENT_DIRECTORY_PART in pure_path.parts:
         raise ValueError(f"The data path {relative_path!r} must be a relative path inside the data root.")
-    path = data_root(data_root_directory) / relative_path
-    if not path.is_file():
-        raise DataFileError(f"Missing data file: {relative_path} (looked in {path.parent})")
-    return path
+    root = data_root(data_root_directory)
+    path = root / relative_path
+    if path.is_file():
+        return path
+    if pure_path.parts[:2] == ("raw", "bdb2027"):
+        flat_path = root / pure_path.name
+        if flat_path.is_file():
+            return flat_path
+    raise DataFileError(f"Missing data file: {relative_path} (looked in {path.parent})")
 
 
 def read_json_file(relative_path, data_root_directory=None):

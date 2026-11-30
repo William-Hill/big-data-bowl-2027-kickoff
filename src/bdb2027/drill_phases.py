@@ -44,8 +44,8 @@ def group_attempt_frames(rows):
     """Group streamed Combine tracking rows into normalized frame lists.
 
     Each frame is a dict with time (seconds from attempt start), speed, direction, x, and y. Rows with missing time
-    or speed are omitted. The function keeps one attempt in memory at a time after grouping row references; use a
-    drill filter when you call the loader.
+    or speed are omitted. The function keeps all rows of the filtered drill in memory. Use a drill filter when you
+    call the loader. A future implementation can stream ordered attempts one at a time.
     """
     grouped = defaultdict(list)
     for row in rows:

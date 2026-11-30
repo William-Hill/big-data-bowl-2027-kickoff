@@ -3,7 +3,7 @@ import pytest
 
 from bdb2027 import files
 from bdb2027.fixtures import FIRST_PLAY, GAME_2023, ROOKIE_A, VETERAN
-from bdb2027.io import DataFileError
+from bdb2027.io import DataFileError, data_file_path
 
 
 def test_game_tracking_relative_path_names_the_season_file():
@@ -52,3 +52,12 @@ def test_iterate_selected_rows_checks_arguments_at_the_call(bdb2027_data_root, t
 def test_rows_by_key_refuses_a_repeated_key():
     with pytest.raises(ValueError, match="nfl_id"):
         files.rows_by_key([{"nfl_id": "1"}, {"nfl_id": "1"}], "nfl_id")
+
+
+def test_data_file_path_accepts_flat_kaggle_input_layout(bdb2027_data_root, tmp_path):
+    source = bdb2027_data_root / "raw" / "bdb2027" / "players.csv"
+    flat_root = tmp_path / "kaggle-input"
+    flat_root.mkdir()
+    target = flat_root / "players.csv"
+    target.write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    assert data_file_path("raw/bdb2027/players.csv", flat_root) == target

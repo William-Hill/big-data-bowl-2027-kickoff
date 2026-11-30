@@ -35,10 +35,11 @@ CAREER_CSV = (
 )
 PLAYER_PLAY_CSV = (
     '"game_id","play_id","team_abbr","nfl_id","possession_team","team_coverage_man_zone","team_coverage_type",'
-    '"coverage_assignment","coverage_assignment_at_snap","pass_result"\n'
-    f'{GAME_2023},{FIRST_PLAY},"DET",{ROOKIE_A},"KC","MAN_COVERAGE","COVER_1_MAN","MAN","MAN","C"\n'
-    f'{GAME_2023},{FIRST_PLAY},"KC",{VETERAN},"KC","MAN_COVERAGE","COVER_1_MAN",NA,NA,"C"\n'
-    f'{GAME_2024},{SECOND_PLAY},"BUF",{ROOKIE_B},"BUF",NA,NA,NA,NA,NA\n'
+    '"coverage_assignment","coverage_assignment_at_snap","pass_result","play_nullified_by_penalty",'
+    '"separation_at_pass_forward","player_get_off"\n'
+    f'{GAME_2023},{FIRST_PLAY},"DET",{ROOKIE_A},"KC","MAN_COVERAGE","COVER_1_MAN","MAN","MAN","C","N",NA,0.82\n'
+    f'{GAME_2023},{FIRST_PLAY},"KC",{VETERAN},"KC","MAN_COVERAGE","COVER_1_MAN",NA,NA,"C","N",2.1,NA\n'
+    f'{GAME_2024},{SECOND_PLAY},"BUF",{ROOKIE_B},"BUF",NA,NA,NA,NA,NA,"N",2.4,NA\n'
 )
 COMBINE_TRACKING_CSV = (
     "draft_year,event_id,nfl_id,entity_type,time,drill_type,drill_name,attempt,x,y,s,a,dis,dir\n"

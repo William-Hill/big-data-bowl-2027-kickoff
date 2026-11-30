@@ -1,12 +1,19 @@
 initialize:
-  - run: |
-      python3 -m venv .venv
-      .venv/bin/python -m pip install --upgrade pip
-      .venv/bin/python -m pip install -e '.[dev]'
-      .venv/bin/python scripts/write_fixture_data.py --data-root data/fixture
+  - name: Install Python 3.12
+    uses: github.com/actions/setup-python@v5
+    with:
+      python-version: "3.12"
+
 maintenance:
-  - run: |
-      .venv/bin/python -m pip install -e '.[dev]'
+  - name: Create the virtual environment
+    run: python3 -m venv .venv
+  - name: Install the project
+    run: |
+      .venv/bin/python -m pip install --upgrade pip
+      .venv/bin/python -m pip install -e '.[dev,data,analysis]'
+  - name: Write fixture data
+    run: .venv/bin/python scripts/write_fixture_data.py --data-root data/fixture
+
 knowledge:
   - name: test
     contents: |

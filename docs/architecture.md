@@ -8,7 +8,7 @@ This map uses the `codebase-design` vocabulary: module, interface, implementatio
 |---|---|---|---|
 | `bdb2027.files` | Streaming row iteration with columns, filters, and converters | CSV selection, key conversion, and row validation | Callers do not parse CSV rows |
 | `bdb2027.tables` | Small-table loaders keyed by stable ids | Competition table layout and join filters | Analysis code does not repeat key logic |
-| `bdb2027.tracking` | Filtered tracking-row iteration | Per-season paths, entity filters, and play-pair filtering | Large files stay outside memory |
+| `bdb2027.tracking` | Filtered tracking-row iteration | Per-season paths, entity filters, and play-pair filtering | Column selection and early filters reduce memory use |
 | `bdb2027.drill_phases` | Attempt grouping and phase summaries | Heading math, smoothing, turn detection, and speed features | Tests use one public measurement seam |
 | `bdb2027.first_link` | Join features to outcomes and write a report | Outcome aggregation, correlation, and CSV output | The workshop exercise has one deep path |
 | `bdb2027.data_map` | Inspect files and write the data map | Schema checks, counts, join checks, and Markdown output | Facilitators can validate clones quickly |

@@ -14,7 +14,7 @@ def parse_arguments(argument_list):
     parser.add_argument("drill_name", help="exact drill_name value in combine_tracking.csv")
     parser.add_argument("--data-root", default=None, help="data root containing raw/bdb2027")
     parser.add_argument("--output", default="outputs/first-link.csv", help="joined CSV output path")
-    parser.add_argument("--outcome", default="zone_coverage_rows", help="simple outcome count to correlate")
+    parser.add_argument("--outcome", default="mean_player_get_off", help="performance outcome to correlate")
     parser.add_argument("--feature", default="mean_speed_gain_after_turn", help="movement feature to correlate")
     return parser.parse_args(argument_list)
 

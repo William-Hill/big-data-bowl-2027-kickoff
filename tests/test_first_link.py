@@ -1,5 +1,5 @@
 """Tests for the first exploratory link."""
-from bdb2027.first_link import first_link_report, join_feature_rows, pearson_correlation, summarize_player_play
+from bdb2027.first_link import first_link_report, fisher_z_interval, join_feature_rows, pearson_correlation, summarize_player_play
 from bdb2027.fixtures import ROOKIE_A
 
 
@@ -31,3 +31,14 @@ def test_join_feature_rows_combines_sources():
     assert joined[0]["player_play_rows"] == 20
     report = first_link_report(joined)
     assert report["players"] == 1
+
+
+def test_fisher_z_interval_contains_the_point_estimate():
+    low, high = fisher_z_interval(0.5, 10)
+    assert low < 0.5 < high
+
+
+def test_summarize_player_play_returns_performance_means(bdb2027_data_root):
+    summary = summarize_player_play(bdb2027_data_root)
+    assert summary[ROOKIE_A]["mean_player_get_off"] == 0.82
+    assert summary[ROOKIE_A]["pass_rush_rows"] == 1
