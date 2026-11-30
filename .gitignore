@@ -10,3 +10,4 @@ data/raw/
 data/fixture/
 outputs/
 docs/data-map.md
+*.egg-info/

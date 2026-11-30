@@ -1,0 +1,131 @@
+{
+  "workshop": {
+    "id": "big-data-bowl-2027-kickoff",
+    "part": 8,
+    "title": "Big Data Bowl 2027 Kickoff",
+    "shortTitle": "Big Data Bowl 2027",
+    "status": "planned",
+    "audience": "Intermediate engineers, analysts, and students",
+    "level": "Intermediate",
+    "dateLabel": "Planned",
+    "lumaUrl": "",
+    "prepNote": "Create a Kaggle account and install Python 3.12.",
+    "recordingNote": "Not recorded",
+    "repoNote": "Start here. Clone the repo and use fixture data first.",
+    "projectId": "big-data-bowl-2027-starter",
+    "promise": "In 2.5 hours, map the data, measure one drill, build one exploratory link, and start a notebook.",
+    "summary": "A data-science workshop for the NFL Big Data Bowl 2027 competition.",
+    "prerequisites": [
+      "Python 3.12 or newer",
+      "Kaggle account",
+      "Competition rules accepted",
+      "Basic pandas or CSV knowledge"
+    ],
+    "objectives": [
+      "Validate the nine competition files",
+      "Measure movement phases in one drill",
+      "Join drill features to player-play outcomes",
+      "Report sample size and uncertainty",
+      "Start a public notebook and writeup outline"
+    ],
+    "exercise": {
+      "title": "First exploratory link",
+      "flow": [
+        "Download the data",
+        "Write the data map",
+        "Choose one drill",
+        "Measure movement phases",
+        "Join the features to outcomes",
+        "Write the notebook outline"
+      ]
+    },
+    "studentChecklist": {
+      "before": [
+        "Create a Kaggle account",
+        "Install Python 3.12",
+        "Clone the repo"
+      ],
+      "during": [
+        "Use fixture data first",
+        "Inspect one drill attempt",
+        "Report sample sizes"
+      ],
+      "after": [
+        "Choose one team question",
+        "Finish the public notebook",
+        "Write the competition entry"
+      ]
+    },
+    "instructorNotes": [
+      "Do not redistribute competition CSV files.",
+      "Label workshop analysis exploratory.",
+      "Teach uncertainty before correlation."
+    ],
+    "leadershipNotes": [
+      "The competition deadline makes this workshop time-sensitive.",
+      "The repo is ready for local verification. GitHub publication is pending."
+    ],
+    "nextSteps": [
+      "Publish the repository",
+      "Verify the Devin Cloud environment blueprint",
+      "Test the full data download before the event"
+    ],
+    "materials": [
+      "bdb-workshop-plan",
+      "bdb-writeup-outline",
+      "bdb-devin-workflows"
+    ]
+  },
+  "project": {
+    "id": "big-data-bowl-2027-starter",
+    "title": "Big Data Bowl 2027 starter",
+    "status": "planned",
+    "repoUrl": "",
+    "starterBranch": "workshop-starter",
+    "instructorBranch": "instructor-demo",
+    "solutionBranch": "workshop-solution",
+    "referenceBranch": "reference",
+    "setupCommand": "python3 -m venv .venv && .venv/bin/python -m pip install -e '.[dev]'",
+    "testCommand": ".venv/bin/python -m pytest",
+    "workshopFit": [
+      "big-data-bowl-2027-kickoff"
+    ],
+    "featureFocus": "Streaming CSV analysis and exploratory measurement",
+    "repoReadiness": "Local starter passes tests. GitHub publication is pending.",
+    "submissionSupport": "Notebook skeleton and writeup outline",
+    "definitionOfDone": "Attendee validates the data, measures one drill, creates one exploratory link, and starts a notebook.",
+    "missingInfo": [
+      "Public GitHub repo URL",
+      "Full competition data download test"
+    ]
+  },
+  "materials": [
+    {
+      "id": "bdb-workshop-plan",
+      "title": "Big Data Bowl workshop plan",
+      "type": "plan",
+      "visibility": "attendee",
+      "path": "docs/workshop-plan.md",
+      "relatedWorkshop": "big-data-bowl-2027-kickoff",
+      "status": "draft"
+    },
+    {
+      "id": "bdb-writeup-outline",
+      "title": "Competition writeup outline",
+      "type": "schema",
+      "visibility": "attendee",
+      "path": "docs/writeup-outline.md",
+      "relatedWorkshop": "big-data-bowl-2027-kickoff",
+      "status": "draft"
+    },
+    {
+      "id": "bdb-devin-workflows",
+      "title": "Current Devin workflows",
+      "type": "reference",
+      "visibility": "attendee",
+      "path": "docs/devin-workflows.md",
+      "relatedWorkshop": "big-data-bowl-2027-kickoff",
+      "status": "draft"
+    }
+  ]
+}

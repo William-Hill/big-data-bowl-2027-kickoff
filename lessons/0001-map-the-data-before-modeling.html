@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map the data before modeling</title>
+<style>body{font-family:ui-serif,Georgia,serif;max-width:760px;margin:48px auto;padding:0 24px;line-height:1.55;color:#1d232a}h1{font-size:2.4rem;line-height:1.1}code,pre{font-family:ui-monospace,SFMono-Regular,monospace;background:#f3f0e9;border-radius:4px}pre{padding:16px;overflow:auto}.task{border-left:4px solid #326a8c;padding-left:16px}.question{background:#f7f4ed;padding:16px;border-radius:8px}</style>
+</head>
+<body>
+<h1>Map the data before modeling</h1>
+<p><strong>Mission:</strong> inspect the competition data without loading all rows into memory</p>
+<h2>Knowledge</h2>
+<p>Large CSV files need streaming access. Select columns early. Filter rows early. Validate joins before analysis.</p>
+<h2>Practice</h2>
+<div class="task"><p>Run:</p><pre><code>python scripts/write_fixture_data.py --data-root data/fixture
+python scripts/check_data.py --data-root data/fixture --joins</code></pre><p>Open the generated data map. Name one join that can drop rows.</p></div>
+<h2>Retrieval check</h2>
+<div class="question"><p>What two actions reduce memory use before analysis?</p><details><summary>Answer</summary><p>Select only needed columns and filter rows as early as possible.</p></details></div>
+<h2>Feedback</h2>
+<p>The check passes only when the fixture files and joins match the expected schema.</p>
+<p>Ask your teacher-agent one follow-up question when the evidence does not match the claim.</p>
+</body>
+</html>

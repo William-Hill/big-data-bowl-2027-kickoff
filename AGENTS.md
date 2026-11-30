@@ -46,3 +46,7 @@ Use `PYTHONPATH=src` when the package is not installed.
 2. Put secrets in Devin secrets or `.env`, never in chat or code.
 3. Use the fixture data first. Use real data only after the attendee accepts the Kaggle rules.
 4. Open a pull request for repo improvements. Do not push directly to the main branch.
+
+## Module design
+
+Use the `codebase-design` vocabulary. Keep interfaces small. Put behavior in deep modules. Put each interface at a clear seam. Test through the same interface that callers use. Keep scripts and prompts thin.

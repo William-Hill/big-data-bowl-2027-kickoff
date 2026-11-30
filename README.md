@@ -54,6 +54,13 @@ The fixture files are fictional. They copy the file layout, not the real measure
 .venv/bin/python -m pytest
 ```
 
+## Teaching files
+
+- `MISSION.md`, `RESOURCES.md`, `lessons/`, and `learning-records/` use the workshop teaching format.
+- `docs/architecture.md` maps the deep modules and seams.
+- `docs/devin-workflows.md` covers current Devin Cloud sessions, Bots, Memory, MCP, and Local Hands.
+- `docs/renderatl-university-content.json` is a draft content record for RenderATL University.
+
 ## Workshop path
 
 ### Lab 1: Map the data
