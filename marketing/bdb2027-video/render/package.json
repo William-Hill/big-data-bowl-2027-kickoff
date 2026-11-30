@@ -1,0 +1,13 @@
+{
+  "name": "bdb2027-video-render",
+  "private": true,
+  "type": "module",
+  "description": "Frame-by-frame capture of the synthetic Big Data Bowl 2027 workshop video prototype.",
+  "scripts": {
+    "render": "node capture.mjs",
+    "stills": "node capture.mjs --stills 0.6,2.5,4.0,5.4,7.0,9.5,11.5,12.8,16.5"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}
