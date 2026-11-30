@@ -7,7 +7,7 @@ from bdb2027.fixtures import FIRST_PLAY, GAME_2023, ROOKIE_A, ROOKIE_B, SECOND_P
 
 def test_combine_tracking_keeps_player_rows_by_default(bdb2027_data_root):
     rows = list(tracking.iterate_combine_tracking_rows(bdb2027_data_root))
-    assert len(rows) == 3
+    assert len(rows) == 123
     assert {row["entity_type"] for row in rows} == {tracking.ENTITY_TYPE_PLAYER}
 
 

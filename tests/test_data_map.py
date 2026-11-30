@@ -11,9 +11,9 @@ def test_inspect_competition_files_finds_nine_fixture_files(bdb2027_data_root):
 
 def test_small_table_join_report_counts_fixture_keys(bdb2027_data_root):
     report = small_table_join_report(bdb2027_data_root)
-    assert report["players_rows"] == 2
-    assert report["combine_results_rows"] == 2
-    assert report["players_in_combine_results"] == 2
+    assert report["players_rows"] == 5
+    assert report["combine_results_rows"] == 5
+    assert report["players_in_combine_results"] == 5
     assert report["seasons"] == ["2023", "2024"]
 
 

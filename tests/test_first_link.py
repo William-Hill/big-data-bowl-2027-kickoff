@@ -1,6 +1,13 @@
 """Tests for the first exploratory link."""
-from bdb2027.first_link import first_link_report, fisher_z_interval, join_feature_rows, pearson_correlation, summarize_player_play
-from bdb2027.fixtures import ROOKIE_A
+from bdb2027.first_link import (
+    drill_feature_rows,
+    first_link_report,
+    fisher_z_interval,
+    join_feature_rows,
+    pearson_correlation,
+    summarize_player_play,
+)
+from bdb2027.fixtures import PASS_RUSH_DRILL, ROOKIE_A
 
 
 def test_pearson_correlation_returns_expected_positive_value():
@@ -42,3 +49,14 @@ def test_summarize_player_play_returns_performance_means(bdb2027_data_root):
     summary = summarize_player_play(bdb2027_data_root)
     assert summary[ROOKIE_A]["mean_player_get_off"] == 0.82
     assert summary[ROOKIE_A]["pass_rush_rows"] == 1
+
+
+def test_fixture_supports_the_documented_first_link_path(bdb2027_data_root):
+    features = drill_feature_rows(PASS_RUSH_DRILL, bdb2027_data_root)
+    outcomes = summarize_player_play(bdb2027_data_root)
+    joined = join_feature_rows(features, outcomes, {})
+    report = first_link_report(joined)
+    assert len(joined) == 4
+    assert all(row["valid_attempts"] == 1 for row in joined)
+    assert report["feature"]["rows"] == 4
+    assert report["feature"]["correlation"] is not None

@@ -36,7 +36,13 @@ def test_iterate_selected_rows_matches_filters_and_selects_columns(bdb2027_data_
 def test_iterate_selected_rows_applies_converters(bdb2027_data_root):
     rows = files.iterate_selected_rows(files.COMBINE_RESULTS_RELATIVE_PATH, columns=["nfl_id", "forty"],
                                        converters={"forty": float}, data_root_directory=bdb2027_data_root)
-    assert list(rows) == [{"nfl_id": ROOKIE_A, "forty": 4.41}, {"nfl_id": "50002", "forty": None}]
+    assert list(rows) == [
+        {"nfl_id": ROOKIE_A, "forty": 4.78},
+        {"nfl_id": "50002", "forty": None},
+        {"nfl_id": "50003", "forty": 4.91},
+        {"nfl_id": "50004", "forty": 5.08},
+        {"nfl_id": "50005", "forty": 4.84},
+    ]
 
 
 def test_iterate_selected_rows_checks_arguments_at_the_call(bdb2027_data_root, tmp_path):

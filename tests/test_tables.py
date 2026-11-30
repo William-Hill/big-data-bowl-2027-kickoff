@@ -1,11 +1,11 @@
 """Tests for table loaders."""
 from bdb2027 import tables
-from bdb2027.fixtures import FIRST_PLAY, GAME_2023, GAME_2024, ROOKIE_A, ROOKIE_B, VETERAN
+from bdb2027.fixtures import FIRST_PLAY, GAME_2023, GAME_2024, ROOKIE_A, ROOKIE_B, ROOKIE_C, ROOKIE_D, ROOKIE_E, VETERAN
 
 
 def test_load_players_keys_rows_by_nfl_id(bdb2027_data_root):
     players = tables.load_players(bdb2027_data_root)
-    assert sorted(players) == [ROOKIE_A, ROOKIE_B]
+    assert sorted(players) == [ROOKIE_A, ROOKIE_B, ROOKIE_C, ROOKIE_D, ROOKIE_E]
     assert players[ROOKIE_B]["draft_round"] is None
 
 
