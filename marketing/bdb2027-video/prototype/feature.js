@@ -1,47 +1,37 @@
-// The 36-second feature cut: a public 40 time, a reconstructed public play, and the Big Data Bowl 2027 question.
+// The 36-second feature cut: the real 2025 Combine class, two anonymized rookie edge rushers, and the Big Data Bowl 2027 question.
 (function (global) {
   "use strict";
 
   const D = global.Draw;
-  const R = global.Reconstruction;
-  const F = global.PublicFacts;
-  const K = global.FeatureCombine;
+  const K = global.ClassData;
+  const C = global.FeatureCombine;
+  const S = global.FeatureSplit;
   const DURATION = 36;
-  const SHIFT = -120;
-  const PLAY_WINDOW = [12.3, 18.3];
-  const FIELD = { yardsToGoal: F.play.yardsToGoal, firstDown: F.play.firstDown };
+  const GAP = (K.players.B.forty - K.players.A.forty).toFixed(1);
 
   const HEADLINES = [
-    [0, 7.0, ["Fast in shorts.", "Fast on Sundays?"]],
-    [7.0, 10.0, ["Combine sensors", "track every step."]],
-    [10.0, 19.5, ["One play.", "3rd & 13."]],
-    [19.5, 25.0, ["What links the", "combine to Sundays?"]],
-    [25.0, 29.5, ["One player", "is n = 1."]],
+    [0, 3.0, ["Fast in shorts.", "Fast on Sundays?"]],
+    [3.0, 9.4, [`${K.count} players ran`, `the ${K.season} 40.`]],
+    [9.4, 19.5, ["Two real rookies.", "Two real sacks."]],
+    [19.5, 23.4, ["Faster 40.", "Fewer sacks."]],
+    [23.4, 29.5, ["What links the", "combine to Sundays?"]],
   ];
   const CAPTIONS = [
     [0.0, 2.9, "Fast in shorts. Fast on Sundays?"],
-    [3.0, 4.9, "He ran a 4.52"],
-    [4.9, 6.9, "at the 2025 NFL Combine."],
-    [7.0, 9.9, "Now combine sensors track every step."],
-    [10.0, 12.2, "Third and 13."],
-    [12.3, 15.3, "He bends the edge,"],
-    [15.4, 16.8, "strips the ball,"],
-    [16.9, 18.6, "and the defense takes it away."],
-    [19.5, 22.1, "Big Data Bowl 2027 asks:"],
-    [22.2, 24.9, "what in the combine predicts this?"],
-    [25.0, 27.1, "But one player is a sample of one."],
-    [27.2, 29.4, "You need the whole draft class."],
+    [3.0, 5.9, `${K.count} players ran the 40 at the ${K.season} Combine.`],
+    [6.0, 9.3, "Two of them: rookie edge rushers. Names withheld."],
+    [9.4, 11.9, "Here is one real sack from each,"],
+    [12.0, 14.9, "redrawn as dots."],
+    [15.0, 16.9, "A: second and 9, down for minus 6."],
+    [17.0, 19.4, "B: third and 5, a split sack for minus 10."],
+    [19.5, 21.4, "Season one: the faster 40 had fewer sacks."],
+    [21.5, 23.3, "Two players, unequal snaps. n = 2."],
+    [23.4, 26.2, "Big Data Bowl 2027 asks:"],
+    [26.3, 29.4, "what in the combine really predicts Sundays?"],
     [29.5, 32.5, "Find the link at our workshop."],
     [32.6, 35.9, "Big Data Bowl 2027. Register on Luma."],
   ];
-
-  const colorFor = (p) => (p.hero ? D.COLORS.hero : p.side === "offense" ? D.COLORS.offense : D.COLORS.defense);
-  const radiusFor = (p) => (p.hero ? 22 : p.label === "11" || p.label === "17" ? 18 : 15);
-  const labelFor = (p) => (p.hero || p.label === "11" || p.label === "17" ? p.label : "");
-  const playSecondsAt = (t) => D.clamp((t - PLAY_WINDOW[0]) / (PLAY_WINDOW[1] - PLAY_WINDOW[0])) * R.PLAY_SECONDS;
-  const pixel = (point) => { const p = D.toPixels(point); return { x: p.x, y: p.y + SHIFT }; };
-  const at = (player, s) => global.SyntheticData.positionAt(player, s);
-  const target = (index) => ({ ...pixel(at(R.play[index], 0)), color: colorFor(R.play[index]), radius: radiusFor(R.play[index]) });
+  const sourceFor = (index) => (index === 11 ? C.marker("A") : index === 33 ? C.marker("B") : C.DOTS[(index * 37 + 5) % C.DOTS.length]);
 
   function fitText(ctx, value, x, y, maxWidth, options) {
     ctx.save();
@@ -51,166 +41,110 @@
     D.text(ctx, value, x, y, { ...options, size: width > maxWidth ? Math.floor((options.size * maxWidth) / width) : options.size });
   }
 
-  function ballPoint(s) {
-    if (s < R.STRIP_SECONDS) return at(R.quarterback, s);
-    if (s < R.RECOVERY_SECONDS) return at(R.looseBall, s);
-    return at(R.recoverer, s);
-  }
-
-  function play(ctx, t) {
-    if (t < 10.9) return;
-    const s = playSecondsAt(t);
-    const dim = 1 - 0.55 * D.progress(t, 19.3, 19.9);
-    ctx.save();
-    ctx.globalAlpha = dim;
-    R.play.forEach((p) => D.trail(ctx, p, s, colorFor(p), p.hero));
-    R.play.forEach((p, index) => {
-      if (D.progress(t, 9.6 + index * 0.04, 11.0 + index * 0.04) < 1) return;
-      const q = pixel(at(p, s));
-      D.dot(ctx, q.x, q.y, { radius: radiusFor(p), color: colorFor(p), label: labelFor(p), ring: p.hero ? 34 : 0 });
-    });
-    const b = pixel(ballPoint(s));
-    const loose = s >= R.STRIP_SECONDS && s < R.RECOVERY_SECONDS;
-    ctx.translate(b.x + (loose ? 0 : 14), b.y - (loose ? 0 : 14));
-    ctx.rotate(loose ? s * 9 : -0.6);
-    ctx.fillStyle = "#b8743a";
-    ctx.strokeStyle = "#fff6e8";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 12, 7.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function events(ctx, t) {
-    const s = playSecondsAt(t);
-    const out = 1 - D.progress(t, 19.3, 19.7);
-    const pop = (label, when, point, dx, dy, color) => {
-      const alpha = D.progress(s, when, when + 0.25) * out;
-      if (alpha <= 0) return;
-      const p = pixel(point);
+  function markers(ctx, t) {
+    const alpha = D.progress(t, 6.0, 6.5) * (1 - D.progress(t, 9.4, 9.6));
+    if (alpha <= 0) return;
+    ["A", "B"].forEach((key) => {
+      const m = C.marker(key), p = K.players[key];
+      const color = key === "A" ? D.COLORS.hero : D.COLORS.offense;
+      D.dot(ctx, m.x, m.y, { radius: 18, color, label: key, ring: 30, alpha });
       ctx.save();
       ctx.globalAlpha = alpha;
-      D.pill(ctx, label, p.x + dx, p.y + dy, { size: 28, color });
+      const up = key === "A" ? -1 : 1;
+      D.pill(ctx, `${p.label} · ${p.position} · 40 ${p.forty.toFixed(1)} s`, key === "A" ? 110 : 930, m.y + up * 210 + 10, { size: 24, color, align: key === "A" ? "left" : "right" });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y + up * 32);
+      ctx.lineTo(m.x, m.y + up * 180);
+      ctx.stroke();
       ctx.restore();
-    };
-    pop(`SACK  ${F.play.sackYards} YDS`, R.STRIP_SECONDS, at(R.quarterback, R.STRIP_SECONDS), -330, -30, D.COLORS.hero);
-    pop("FORCED FUMBLE", R.STRIP_SECONDS + 0.25, at(R.quarterback, R.STRIP_SECONDS), -330, 30, D.COLORS.hero);
-    pop(`DEFENSE RECOVERS · #${F.play.recoveredBy}`, R.RECOVERY_SECONDS, at(R.recoverer, R.RECOVERY_SECONDS), 40, 10, D.COLORS.defense);
-    const epa = D.progress(t, 18.4, 18.8) * out;
-    if (epa > 0) D.pill(ctx, `PLAY EPA  ${F.play.epa.toFixed(2)}`, 110, 1340, { size: 26, color: D.COLORS.offense });
+    });
   }
 
-  function readout(ctx, t) {
-    const show = D.progress(t, 11.6, 12.2) * (1 - D.progress(t, 19.3, 19.7));
-    if (show <= 0) return;
-    const p = pixel(at(R.hero, playSecondsAt(t)));
-    const box = { x: 600, y: 960, w: 330, h: 196 };
-    ctx.save();
-    ctx.globalAlpha = show;
-    ctx.strokeStyle = D.COLORS.hero;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(p.x + 26, p.y - 10);
-    ctx.lineTo(box.x, box.y + 60);
-    ctx.stroke();
-    D.roundedRect(ctx, box.x, box.y, box.w, box.h, 22);
-    ctx.fillStyle = D.COLORS.panel;
-    ctx.fill();
-    ctx.stroke();
-    D.text(ctx, `#${F.player.jersey} ${F.player.position}`, box.x + 22, box.y + 40, { size: 22, weight: 800, color: D.COLORS.hero });
-    D.text(ctx, F.player.shortName, box.x + 22, box.y + 84, { size: 34, weight: 900 });
-    D.text(ctx, `COMBINE 40  ${F.player.forty.toFixed(2)} s`, box.x + 22, box.y + 126, { size: 24, weight: 800, font: D.MONO });
-    D.text(ctx, "path: reconstruction", box.x + 22, box.y + 168, { size: 22, weight: 600, color: D.COLORS.muted });
-    ctx.restore();
-  }
-
-  function scorebug(ctx, t) {
-    const alpha = D.progress(t, 10.4, 10.9) * (1 - D.progress(t, 19.3, 19.7));
-    if (alpha <= 0) return;
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    D.roundedRect(ctx, 70, 520, 860, 64, 18);
-    ctx.fillStyle = "rgba(2, 7, 13, 0.88)";
-    ctx.fill();
-    ctx.strokeStyle = D.COLORS.line;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    D.text(ctx, F.play.label, 94, 562, { size: 24, weight: 800, font: D.MONO });
-    D.text(ctx, `${F.play.clock} · ${F.play.situation}`, 906, 562, { size: 24, weight: 800, color: D.COLORS.hero, align: "right", font: D.MONO });
-    D.text(ctx, "Illustrative paths · not tracking data", 465, 1384, { size: 20, weight: 700, color: D.COLORS.ink, align: "center" });
-    ctx.restore();
+  function morph(ctx, t) {
+    if (t < 9.3 || t > 11.1) return;
+    S.targets.forEach((target, index) => {
+      const from = sourceFor(index);
+      const fly = D.progress(t, 9.4 + (index % 22) * 0.03, 10.6 + (index % 22) * 0.03);
+      D.dot(ctx, D.mix(from.x, target.x, fly), D.mix(from.y, target.y, fly), {
+        radius: D.mix(target.hero ? 18 : 7, target.radius, fly),
+        color: target.hero ? (target.key === "A" ? D.COLORS.hero : D.COLORS.offense) : fly < 0.5 ? D.COLORS.offense : target.color,
+      });
+    });
   }
 
   function question(ctx, t) {
-    const alpha = D.progress(t, 19.5, 20.1) * (1 - D.progress(t, 24.8, 25.2));
+    const alpha = D.progress(t, 23.4, 24.0) * (1 - D.progress(t, 29.1, 29.5));
     if (alpha <= 0) return;
-    const chip = { x: 110, y: 640 };
-    const sack = pixel(at(R.quarterback, R.STRIP_SECONDS));
-    const draw = D.progress(t, 19.9, 21.4);
+    const draw = D.progress(t, 23.8, 25.1);
     ctx.save();
     ctx.globalAlpha = alpha;
-    D.roundedRect(ctx, chip.x, chip.y, 300, 120, 22);
+    D.roundedRect(ctx, 330, 600, 420, 110, 22);
     ctx.fillStyle = D.COLORS.panel;
     ctx.fill();
     ctx.strokeStyle = D.COLORS.hero;
     ctx.lineWidth = 4;
     ctx.stroke();
-    D.text(ctx, "COMBINE 40", chip.x + 24, chip.y + 40, { size: 22, weight: 800, color: D.COLORS.muted });
-    D.text(ctx, `${F.player.forty.toFixed(2)} s`, chip.x + 24, chip.y + 98, { size: 50, weight: 900, color: D.COLORS.hero, font: D.MONO });
-    const start = { x: chip.x + 150, y: chip.y + 120 }, bend = { x: 760, y: 860 };
-    const curve = (u) => ({ x: (1 - u) ** 2 * start.x + 2 * (1 - u) * u * bend.x + u ** 2 * sack.x, y: (1 - u) ** 2 * start.y + 2 * (1 - u) * u * bend.y + u ** 2 * sack.y });
+    D.text(ctx, "COMBINE 40 GAP", 540, 640, { size: 22, weight: 800, color: D.COLORS.muted, align: "center" });
+    D.text(ctx, `≈ ${GAP} s`, 540, 692, { size: 48, weight: 900, color: D.COLORS.hero, align: "center", font: D.MONO });
     ctx.setLineDash([14, 12]);
-    ctx.beginPath();
-    for (let u = 0; u <= draw; u += 0.02) { const c = curve(u); if (u === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y); }
-    ctx.stroke();
+    [270, 810].forEach((x) => {
+      ctx.beginPath();
+      ctx.moveTo(540, 710);
+      ctx.lineTo(D.mix(540, x, draw), D.mix(710, 940, draw));
+      ctx.stroke();
+      if (draw > 0.9) D.text(ctx, "?", x, 1010, { size: 90, weight: 900, color: D.COLORS.hero, align: "center" });
+    });
     ctx.setLineDash([]);
-    const mid = curve(0.5);
-    if (draw > 0.5) D.text(ctx, "?", mid.x - 50, mid.y + 20, { size: 90, weight: 900, color: D.COLORS.hero });
-    const quote = D.progress(t, 21.0, 21.6);
-    D.roundedRect(ctx, 70, 1100, 860, 250, 24);
-    ctx.fillStyle = `rgba(2, 7, 13, ${0.9 * quote})`;
+    const quote = D.progress(t, 24.6, 25.2);
+    D.roundedRect(ctx, 70, 1080, 860, 250, 24);
+    ctx.fillStyle = `rgba(2, 7, 13, ${0.92 * quote})`;
     ctx.fill();
-    F.question.forEach((line, row) => D.text(ctx, line, 100, 1160 + row * 52, { size: 36, weight: 800, alpha: quote }));
-    D.text(ctx, `— ${F.questionSource}`, 100, 1320, { size: 24, weight: 700, color: D.COLORS.offense, alpha: quote });
+    K.question.forEach((line, row) => D.text(ctx, line, 100, 1140 + row * 52, { size: 36, weight: 800, alpha: quote }));
+    D.text(ctx, `— ${K.questionSource}`, 100, 1300, { size: 24, weight: 700, color: D.COLORS.offense, alpha: quote });
     ctx.restore();
   }
 
-  function sampleSize(ctx, t) {
-    const alpha = D.progress(t, 25.0, 25.5) * (1 - D.progress(t, 29.3, 29.7));
+  function seasonStats(ctx, t) {
+    const alpha = D.progress(t, 19.5, 20.0) * (1 - D.progress(t, 23.2, 23.6));
     if (alpha <= 0) return;
-    ctx.fillStyle = `rgba(6, 17, 29, ${0.75 * alpha})`;
+    ctx.fillStyle = `rgba(6, 17, 29, ${0.82 * alpha})`;
     ctx.fillRect(0, 0, D.WIDTH, D.HEIGHT);
     ctx.save();
     ctx.globalAlpha = alpha;
-    D.roundedRect(ctx, 110, 640, 820, 330, 28);
-    ctx.fillStyle = D.COLORS.panel;
-    ctx.fill();
-    ctx.strokeStyle = D.COLORS.line;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    D.text(ctx, `${F.player.shortName} · ${F.season.label}`, 150, 710, { size: 28, weight: 800, color: D.COLORS.muted });
-    D.text(ctx, F.season.sacks, 150, 860, { size: 150, weight: 900, color: D.COLORS.hero, font: D.MONO });
-    D.text(ctx, "sacks", 520, 860, { size: 60, weight: 800 });
-    D.text(ctx, `Source: ${F.season.source}, CC BY 4.0`, 150, 928, { size: 24, weight: 600, color: D.COLORS.muted });
-    D.pill(ctx, "n = 1 player", 110, 1070, { size: 34, color: D.COLORS.caution });
-    D.pill(ctx, "EXPLORATORY", 420, 1070, { size: 34, color: D.COLORS.caution });
-    D.text(ctx, "A pattern needs the whole class,", 110, 1180, { size: 40, weight: 800 });
-    D.text(ctx, "a sample size, and uncertainty.", 110, 1232, { size: 40, weight: 800 });
+    ["A", "B"].forEach((key, row) => {
+      const p = K.players[key], y = 600 + row * 230, color = key === "A" ? D.COLORS.hero : D.COLORS.offense;
+      D.roundedRect(ctx, 70, y, 860, 200, 28);
+      ctx.fillStyle = D.COLORS.panel;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      D.text(ctx, `${p.label} · 40 ${p.forty.toFixed(1)} s`, 110, y + 56, { size: 30, weight: 900, color });
+      D.text(ctx, p.sacks, 110, y + 166, { size: 100, weight: 900, font: D.MONO });
+      D.text(ctx, "sacks", 190, y + 166, { size: 36, weight: 800, color: D.COLORS.muted });
+      D.text(ctx, p.hits, 520, y + 166, { size: 100, weight: 900, font: D.MONO });
+      D.text(ctx, "QB hits", 600, y + 166, { size: 36, weight: 800, color: D.COLORS.muted });
+    });
+    D.text(ctx, `${K.season} regular season · nflverse play-by-play`, 70, 1100, { size: 24, weight: 600, color: D.COLORS.muted });
+    D.pill(ctx, "n = 2 players", 70, 1190, { size: 32, color: D.COLORS.caution });
+    D.pill(ctx, "UNEQUAL SNAPS", 360, 1190, { size: 32, color: D.COLORS.caution });
+    D.pill(ctx, "EXPLORATORY", 70, 1280, { size: 32, color: D.COLORS.caution });
+    D.text(ctx, `Every ${K.season} 40: n = ${K.count}`, 400, 1280, { size: 32, weight: 800 });
     ctx.restore();
   }
 
   function header(ctx, t) {
-    const shade = ctx.createLinearGradient(0, 0, 0, 520);
+    const shade = ctx.createLinearGradient(0, 0, 0, 540);
     shade.addColorStop(0, "rgba(6, 17, 29, 0.96)");
-    shade.addColorStop(0.8, "rgba(6, 17, 29, 0.85)");
+    shade.addColorStop(0.85, "rgba(6, 17, 29, 0.88)");
     shade.addColorStop(1, "rgba(6, 17, 29, 0)");
     ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, D.WIDTH, 520);
+    ctx.fillRect(0, 0, D.WIDTH, 540);
     if (t >= 29.5) return;
     D.text(ctx, "BIG DATA BOWL 2027 · WORKSHOP", 70, 262, { size: 30, weight: 800, color: D.COLORS.offense });
-    const tag = t < 10 ? ["PLACEHOLDER", D.COLORS.offense] : t < 19.5 ? ["RECONSTRUCTION", D.COLORS.hero] : ["EXPLORATORY", D.COLORS.hero];
+    const tag = t < 9.4 ? ["REAL DATA", D.COLORS.offense] : t < 19.5 ? ["DRAWN DOTS", D.COLORS.hero] : ["EXPLORATORY", D.COLORS.hero];
     D.pill(ctx, tag[0], 930, 264, { size: 24, align: "right", color: tag[1] });
     HEADLINES.forEach(([start, end, lines]) => {
       const alpha = (start === 0 ? 1 : D.progress(t, start, start + 0.35)) * (1 - D.progress(t, end - 0.2, end + 0.15));
@@ -240,7 +174,7 @@
   function callToAction(ctx, t, lumaLabel) {
     const dim = D.progress(t, 29.3, 29.9);
     if (dim <= 0) return;
-    ctx.fillStyle = `rgba(6, 17, 29, ${0.9 * dim})`;
+    ctx.fillStyle = `rgba(6, 17, 29, ${0.92 * dim})`;
     ctx.fillRect(0, 0, D.WIDTH, D.HEIGHT);
     const rise = D.progress(t, 29.5, 30.2);
     const y = 280 + (1 - rise) * 80;
@@ -266,7 +200,7 @@
     D.text(ctx, "REGISTER ON LUMA", 430, 84, { size: 54, weight: 900, color: "#06111d", align: "center" });
     ctx.restore();
     D.text(ctx, lumaLabel, 500, y + 830, { size: 36, weight: 700, align: "center", alpha: button });
-    [F.attribution + ".", "Dots: illustrative reconstruction, not tracking data.", "Workshop results are exploratory."].forEach((line, row) =>
+    [`${K.attribution}.`, "Players anonymized. Dots are drawn, not tracking data.", "Workshop results are exploratory."].forEach((line, row) =>
       D.text(ctx, line, 500, y + 920 + row * 40, { size: 26, weight: 600, color: D.COLORS.muted, align: "center" }));
     ctx.restore();
   }
@@ -276,20 +210,13 @@
     ctx.save();
     ctx.fillStyle = D.COLORS.night;
     ctx.fillRect(0, 0, D.WIDTH, D.HEIGHT);
-    ctx.save();
-    ctx.translate(0, SHIFT);
-    D.field(ctx, D.progress(t, 9.8, 11.0) * (1 - 0.5 * D.progress(t, 19.3, 19.9)), D.progress(t, 10.0, 11.5), FIELD);
-    ctx.restore();
-    K.hook(ctx, t);
-    K.cards(ctx, t);
-    K.sensor(ctx, t);
-    K.samples(ctx, t, target);
-    play(ctx, t);
-    events(ctx, t);
-    readout(ctx, t);
-    scorebug(ctx, t);
+    S.render(ctx, t);
+    C.race(ctx, t);
+    C.chart(ctx, t);
+    markers(ctx, t);
+    morph(ctx, t);
     question(ctx, t);
-    sampleSize(ctx, t);
+    seasonStats(ctx, t);
     header(ctx, t);
     callToAction(ctx, t, options.lumaLabel || "Link in post");
     captions(ctx, t);

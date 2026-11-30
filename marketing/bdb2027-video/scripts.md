@@ -35,19 +35,20 @@ Post copy: "A 40 time is one number. Tracking data shows the whole move. Join th
 
 Post copy: "Want to enter the NFL Big Data Bowl 2027? In 2.5 hours, map the data, measure one drill, build one exploratory link, and start a notebook. Bring Python 3.12 and a Kaggle account. Register: [LUMA LINK]. All visuals use synthetic data."
 
-## Feature cut: 36 seconds, real-player slot (LinkedIn first)
+## Feature cut: 36 seconds, anonymized real players (LinkedIn first)
 
-Built as `prototype/index.html?cut=feature`. The player and play are synthetic placeholders until a player is chosen and cleared for promotional use.
+Built as `prototype/index.html?cut=feature`. Data: nflverse, CC BY 4.0. Players are anonymized; dots are drawn by hand.
 
 | Time | On screen | Voiceover |
 |---|---|---|
-| 0.0-3.0 | "Fast in shorts. Fast on Sundays?" Timer counts to the 40 time on a 40-yard lane | Fast in shorts. Fast on Sundays? |
-| 3.0-7.0 | Player name, position, school, draft slot. Cards: vertical, broad, height and weight | [Player] ran a [40 time] at the [year] NFL Combine. |
-| 7.0-10.0 | 10 Hz dots on the lane and a speed curve. Tag: ILLUSTRATIVE 10 Hz SAMPLES | Now combine sensors track every step. |
-| 10.0-19.5 | Dots fly onto the field. Scorebug with the situation. The player makes the play. Event callouts and play EPA | [Situation]. [What the player does.] |
-| 19.5-25.0 | "What links the combine to Sundays?" A dashed line from the 40 card to the play, with "?". Quote of the 2027 question | Big Data Bowl 2027 asks: what in the combine predicts this? |
-| 25.0-29.5 | Season stat. Pills: n = 1 player, EXPLORATORY | But one player is a sample of one. You need the whole draft class. |
-| 29.5-36.0 | Workshop card, three steps, REGISTER ON LUMA, credits | Find the link at our workshop. Big Data Bowl 2027. Register on Luma. |
+| 0.0-3.0 | "Fast in shorts. Fast on Sundays?" A and B race: 4.6 vs 4.8 | Fast in shorts. Fast on Sundays? |
+| 3.0-9.4 | Every 2025 Combine 40 by position, n = 201. EDGE row lights up; A and B pinned | 201 players ran the 40 at the 2025 Combine. Two of them: rookie edge rushers. Names withheld. |
+| 9.4-19.5 | Dots fly into a split screen. A: 2nd & 9, sack -6. B: 3rd & 5, split sack -10. Time-to-QB clocks | Here is one real sack from each, redrawn as dots. |
+| 19.5-23.4 | "Faster 40. Fewer sacks." A: 1 sack, 4 QB hits. B: 2 sacks, 5 QB hits. n = 2 · UNEQUAL SNAPS · EXPLORATORY | Season one: the faster 40 had fewer sacks. Two players, unequal snaps. |
+| 23.4-29.5 | 40 gap chip with "?" lines to both plays. Quote of the 2027 question | Big Data Bowl 2027 asks: what in the combine really predicts Sundays? |
+| 29.5-36.0 | Workshop card, REGISTER ON LUMA, credits | Find the link at our workshop. Big Data Bowl 2027. Register on Luma. |
+
+A 15-20 second version keeps 0-3, the split screen from 12-18, the stats card, and the CTA.
 
 ## Voiceover notes
 

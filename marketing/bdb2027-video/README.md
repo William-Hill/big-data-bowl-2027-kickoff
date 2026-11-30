@@ -1,6 +1,6 @@
 # Big Data Bowl 2027 workshop video prototype
 
-A deterministic 9:16 Canvas prototype for the workshop marketing video. Combine cards become a scatter chart, and the chart dots become All-22 style player dots on a field. The short cut uses only synthetic players from a fixed seed in `prototype/tracks.js`. The feature cut (`?cut=feature`, 36 seconds) uses public nflverse facts (CC BY 4.0) about one real player and one real play. Its dots are a hand-drawn reconstruction, not tracking data. Neither cut uses competition data.
+A deterministic 9:16 Canvas prototype for the workshop marketing video. Combine cards become a scatter chart, and the chart dots become All-22 style player dots on a field. The short cut uses only synthetic players from a fixed seed in `prototype/tracks.js`. The feature cut (`?cut=feature`, 36 seconds) uses public nflverse data (CC BY 4.0): every 2025 Combine 40 time with no names, plus two anonymized rookie edge rushers with real 40s, real sacks, and real QB hits. Its dots are drawn by hand, not tracking data. Neither cut uses competition data.
 
 | File | Purpose |
 |---|---|
@@ -12,10 +12,11 @@ A deterministic 9:16 Canvas prototype for the workshop marketing video. Combine 
 | `prototype/chart.js` | Combine cards, scatter, fit line, 95% band, morph to field |
 | `prototype/draw.js` | Field and drawing helpers |
 | `prototype/scene.js` | Timeline, captions, readouts, CTA |
-| `prototype/public-facts.js` | Feature cut: public Combine, play, and season facts with sources |
-| `prototype/reconstruction.js` | Feature cut: hand-drawn 22-player paths that match the public play row |
-| `prototype/feature-combine.js` | Feature cut: 4.47 hook, measurement cards, illustrative 10 Hz samples |
-| `prototype/feature.js` | Feature cut: timeline, play, Big Data Bowl 2027 question, n = 1 beat, CTA |
+| `prototype/class-data.js` | Feature cut: 2025 Combine 40s by position (no names) and anonymized Players A and B |
+| `prototype/reconstruction.js` | Feature cut: hand-drawn paths for each player's real sack |
+| `prototype/feature-combine.js` | Feature cut: A-vs-B 40 race and the class strip chart |
+| `prototype/feature-split.js` | Feature cut: split-screen sacks |
+| `prototype/feature.js` | Feature cut: timeline, season stats, Big Data Bowl 2027 question, CTA |
 | `render/capture.mjs` | Frame-by-frame capture into FFmpeg |
 
 ## Preview
@@ -25,7 +26,7 @@ cd marketing/bdb2027-video/prototype
 python3 -m http.server 8765
 ```
 
-Open `http://localhost:8765/` to loop the scene. Add `?t=9.5` for one still frame. Add `?luma=lu.ma/your-event` to show a link on the CTA. Add `?cut=feature` for the 36-second real-player cut.
+Open `http://localhost:8765/` to loop the scene. Add `?t=9.5` for one still frame. Add `?luma=lu.ma/your-event` to show a link on the CTA. Add `?cut=feature` for the 36-second anonymized real-player cut.
 
 ## Render
 
@@ -56,5 +57,5 @@ ffmpeg -i out/bdb2027-short-draft.mp4 -i voiceover.wav -i music.wav \
 ## Rules
 
 - Keep the SYNTHETIC DATA tag, sample sizes, and EXPLORATORY labels on screen.
-- In the feature cut, keep the RECONSTRUCTION tag, the "not tracking data" line, and the nflverse credit.
+- In the feature cut, keep players anonymized (no names, teams, dates, or draft slots), keep the "not tracking data" line, and keep the nflverse credit.
 - Do not replace synthetic or reconstructed tracks with competition data. The competition data is CC BY-NC 4.0 and must not appear in public assets.

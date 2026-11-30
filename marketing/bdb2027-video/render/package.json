@@ -7,7 +7,7 @@
     "render": "node capture.mjs",
     "stills": "node capture.mjs --stills 0.6,2.5,4.0,5.4,7.0,9.5,11.5,12.8,16.5",
     "render:feature": "node capture.mjs --cut feature",
-    "stills:feature": "node capture.mjs --cut feature --stills 1.5,5.0,8.5,10.6,13.5,15.6,17.6,22.5,27.0,33.0"
+    "stills:feature": "node capture.mjs --cut feature --stills 1.5,2.9,7.5,10.0,14.0,16.4,18.0,21.5,26.5,33.0"
   },
   "devDependencies": {
     "playwright-core": "1.56.1"
