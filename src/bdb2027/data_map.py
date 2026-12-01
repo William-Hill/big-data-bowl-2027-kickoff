@@ -13,6 +13,15 @@ from bdb2027.files import (
     read_header,
 )
 from bdb2027.tables import load_combine_results, load_games, load_player_career_successes, load_players
+from bdb2027.tracking import iterate_combine_tracking_rows
+
+_POSITION_TO_GROUP = {
+    "WR": "WR",
+    "TE": "TE",
+    "CB": "DB", "DB": "DB", "FS": "DB", "SS": "DB", "S": "DB", "SAF": "DB",
+    "OT": "OL", "OG": "OL", "C": "OL", "G": "OL", "T": "OL", "OL": "OL",
+    "DE": "DL", "DT": "DL", "DL": "DL", "NT": "DL", "EDGE": "DL", "OLB": "DL", "ILB": "DL",
+}
 
 COMPETITION_SLUG = "nfl-big-data-bowl-2027"
 RAW_DIRECTORY = "raw/bdb2027"
@@ -105,7 +114,45 @@ def small_table_join_report(data_root_directory=None):
     }
 
 
-def data_map_markdown(inspection_rows, join_report=None):
+def drill_catalog(data_root_directory=None):
+    """Return aggregate Combine drill counts without emitting raw rows or player names."""
+    root = default_data_root(data_root_directory)
+    if not (root / COMBINE_TRACKING_RELATIVE_PATH).is_file() or not (root / PLAYERS_RELATIVE_PATH).is_file():
+        return []
+    players = load_players(root, columns=["nfl_position"])
+    header = set(read_header(COMBINE_TRACKING_RELATIVE_PATH, root))
+    columns = ["drill_name", "nfl_id", "draft_year", "attempt"]
+    if "drill_type" in header:
+        columns.append("drill_type")
+    drills = {}
+    for row in iterate_combine_tracking_rows(data_root_directory=root, columns=columns):
+        drill_name = row.get("drill_name")
+        if not drill_name:
+            continue
+        bucket = drills.setdefault(drill_name, {"types": set(), "attempts": set(), "players": set(), "groups": set()})
+        drill_type = row.get("drill_type")
+        if drill_type:
+            bucket["types"].add(str(drill_type))
+        nfl_id = row.get("nfl_id")
+        if nfl_id is not None:
+            bucket["players"].add(nfl_id)
+            bucket["attempts"].add((nfl_id, row.get("draft_year"), row.get("attempt")))
+            pos = (players.get(nfl_id, {}).get("nfl_position") or "").strip().upper()
+            if pos:
+                bucket["groups"].add(_POSITION_TO_GROUP.get(pos, pos))
+    return [
+        {
+            "drill_name": name,
+            "drill_type": ", ".join(sorted(bucket["types"])) or "unknown",
+            "attempts": len(bucket["attempts"]),
+            "players": len(bucket["players"]),
+            "position_groups": sorted(bucket["groups"]),
+        }
+        for name, bucket in sorted(drills.items())
+    ]
+
+
+def data_map_markdown(inspection_rows, join_report=None, catalog=None):
     """Return a Markdown data map for docs/data-map.md or AGENTS.md."""
     lines = [
         "# Big Data Bowl 2027 data map",
@@ -126,6 +173,21 @@ def data_map_markdown(inspection_rows, join_report=None):
             "",
         ]
         lines += [f"- {key}: {value}" for key, value in sorted(join_report.items())]
+    if catalog:
+        lines += [
+            "",
+            "## Drill catalog",
+            "",
+            "Aggregate counts only; no raw rows or player names.",
+            "",
+            "| Drill name | Drill type | Attempts | Players | Position groups |",
+            "|---|---|---:|---:|---|",
+        ]
+        for entry in catalog:
+            groups = ", ".join(entry["position_groups"]) or "none"
+            lines.append(
+                f"| `{entry['drill_name']}` | {entry['drill_type']} | {entry['attempts']} | {entry['players']} | {groups} |"
+            )
     lines += [
         "",
         "## Loader rule",
@@ -141,7 +203,8 @@ def write_data_map(output_path, data_root_directory=None, check_joins=False):
     """Write a Markdown data map and return its path."""
     rows = inspect_competition_files(data_root_directory)
     joins = small_table_join_report(data_root_directory) if check_joins else None
+    catalog = drill_catalog(data_root_directory)
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(data_map_markdown(rows, joins), encoding="utf-8")
+    output_path.write_text(data_map_markdown(rows, joins, catalog=catalog), encoding="utf-8")
     return output_path

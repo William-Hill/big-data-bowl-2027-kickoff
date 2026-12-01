@@ -1,5 +1,11 @@
 """Tests for file inspection and the data map."""
-from bdb2027.data_map import data_map_markdown, inspect_competition_files, small_table_join_report, write_data_map
+from bdb2027.data_map import (
+    data_map_markdown,
+    drill_catalog,
+    inspect_competition_files,
+    small_table_join_report,
+    write_data_map,
+)
 
 
 def test_inspect_competition_files_finds_nine_fixture_files(bdb2027_data_root):
@@ -22,6 +28,19 @@ def test_write_data_map_writes_markdown(bdb2027_data_root, tmp_path):
     text = output.read_text(encoding="utf-8")
     assert "players.csv" in text
     assert "Small-table key checks" in text
+    assert "## Drill catalog" in text
+    assert "PASS_RUSH_DRILL" in text
+    # Aggregate counts only: no player names in the generated data map.
+    assert "Rookie A" not in text
+
+
+def test_drill_catalog_reports_counts_and_position_groups(bdb2027_data_root):
+    catalog = drill_catalog(bdb2027_data_root)
+    by_name = {entry["drill_name"]: entry for entry in catalog}
+    assert "PASS_RUSH_DRILL" in by_name
+    assert by_name["PASS_RUSH_DRILL"]["players"] == 4
+    assert by_name["PASS_RUSH_DRILL"]["attempts"] == 4
+    assert by_name["PASS_RUSH_DRILL"]["position_groups"] == ["DL"]
 
 
 def test_data_map_markdown_reports_missing_columns():
