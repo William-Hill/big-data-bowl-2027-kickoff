@@ -20,7 +20,12 @@ test:
 lint:
 	.venv/bin/python -m ruff check src tests scripts
 
-quickstart: setup fixture check doctor test
+quickstart:
+	$(MAKE) setup
+	$(MAKE) fixture
+	$(MAKE) check
+	$(MAKE) doctor
+	$(MAKE) test
 
 bench: fixture
 	BDB2027_DATA_ROOT=data/fixture .venv/bin/uvicorn bdb2027.web.app:app --reload --port 8000
