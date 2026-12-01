@@ -72,3 +72,41 @@ def test_loaders_fall_back_to_csv_when_pyarrow_unavailable(bdb2027_data_root, mo
     monkeypatch.setattr(files, "pyarrow_available", lambda: False)
     players = tables.load_players(bdb2027_data_root)
     assert ROOKIE_A in players
+
+
+def test_stale_cache_falls_back_to_updated_csv(bdb2027_data_root):
+    cache.build_cache(bdb2027_data_root)
+    players_csv = bdb2027_data_root / files.PLAYERS_RELATIVE_PATH
+    updated = players_csv.read_text(encoding="utf-8").replace("Rookie A", "Updated Rookie A")
+    players_csv.write_text(updated, encoding="utf-8")
+    players = tables.load_players(bdb2027_data_root)
+    assert players[ROOKIE_A]["display_name"] == "Test Updated Rookie A"
+
+
+def test_cache_preserves_raw_na_filter_and_empty_projection(bdb2027_data_root):
+    csv_na = list(
+        files.iterate_selected_rows(
+            files.COMBINE_RESULTS_RELATIVE_PATH,
+            columns=["nfl_id", "forty"],
+            filters={"forty": {"NA"}},
+            data_root_directory=bdb2027_data_root,
+        )
+    )
+    csv_empty_cols = list(tables.iterate_player_play_rows(bdb2027_data_root, columns=[]))
+
+    cache.build_cache(bdb2027_data_root)
+
+    parquet_na = list(
+        files.iterate_selected_rows(
+            files.COMBINE_RESULTS_RELATIVE_PATH,
+            columns=["nfl_id", "forty"],
+            filters={"forty": {"NA"}},
+            data_root_directory=bdb2027_data_root,
+        )
+    )
+    parquet_empty_cols = list(tables.iterate_player_play_rows(bdb2027_data_root, columns=[]))
+
+    assert len(csv_na) >= 1
+    assert parquet_na == csv_na
+    assert len(csv_empty_cols) >= 1
+    assert parquet_empty_cols == csv_empty_cols

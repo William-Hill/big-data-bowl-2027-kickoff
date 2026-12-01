@@ -56,10 +56,29 @@ def read_parquet_header(parquet_path):
     return list(pq.read_schema(parquet_path).names)
 
 
+def is_cache_fresh(parquet_path, csv_path):
+    """Return True when the Parquet cache metadata matches the source CSV size and mtime."""
+    _, _, pq = _import_pyarrow()
+    try:
+        stat = Path(csv_path).stat()
+        metadata = pq.read_schema(parquet_path).metadata or {}
+    except OSError:
+        return False
+    return (
+        metadata.get(b"bdb2027_source_size") == str(stat.st_size).encode("ascii")
+        and metadata.get(b"bdb2027_source_mtime_ns") == str(stat.st_mtime_ns).encode("ascii")
+    )
+
+
 def build_parquet_file(relative_path, data_root_directory=None, batch_rows=DEFAULT_BATCH_ROWS):
     """Stream one CSV file into a Parquet file in bounded row batches."""
     pa, _, pq = _import_pyarrow()
     csv_path = data_file_path(relative_path, data_root_directory)
+    stat = csv_path.stat()
+    metadata = {
+        b"bdb2027_source_size": str(stat.st_size).encode("ascii"),
+        b"bdb2027_source_mtime_ns": str(stat.st_mtime_ns).encode("ascii"),
+    }
     target = cache_path_for(relative_path, data_root_directory)
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".parquet.partial")
@@ -68,13 +87,13 @@ def build_parquet_file(relative_path, data_root_directory=None, batch_rows=DEFAU
         with csv_path.open(newline="", encoding=CSV_ENCODING) as csv_file:
             reader = csv.reader(csv_file)
             header = next(reader)
-            schema = pa.schema([(name, pa.string()) for name in header])
+            schema = pa.schema([(name, pa.string()) for name in header], metadata=metadata)
             columns_buffer = [[] for _ in header]
             wrote_any = False
             with pq.ParquetWriter(partial, schema, compression="snappy") as writer:
                 for fields in reader:
                     for index, raw_value in enumerate(fields):
-                        columns_buffer[index].append(clean_csv_value(raw_value))
+                        columns_buffer[index].append(raw_value)
                     if len(columns_buffer[0]) >= batch_rows:
                         batch = pa.Table.from_arrays(
                             [pa.array(col, type=pa.string()) for col in columns_buffer],
@@ -128,11 +147,18 @@ def iterate_parquet_rows(parquet_path, selected_names, checked_filters, converte
     if expression is False:
         return
     dataset = ds.dataset(parquet_path, format="parquet")
+    if not selected_names:
+        scan_columns = list(checked_filters)[:1] or dataset.schema.names[:1]
+        scanner = dataset.scanner(columns=scan_columns, filter=expression, batch_size=batch_rows)
+        for record_batch in scanner.to_batches():
+            for _ in range(record_batch.num_rows):
+                yield {}
+        return
     scanner = dataset.scanner(columns=selected_names, filter=expression, batch_size=batch_rows)
     for record_batch in scanner.to_batches():
         column_lists = [record_batch.column(index).to_pylist() for index in range(len(selected_names))]
         for values in zip(*column_lists, strict=True):
-            row = dict(zip(selected_names, values, strict=True))
+            row = {name: clean_csv_value(val) for name, val in zip(selected_names, values, strict=True)}
             for name, function in converters.items():
                 if name in row and row[name] is not None:
                     row[name] = function(row[name])
