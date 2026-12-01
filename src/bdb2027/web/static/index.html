@@ -68,9 +68,18 @@
         <div>
           <p class="eyebrow">Exploratory first-link analysis</p>
           <h2 id="experiment-title">Prepare the bench</h2>
+          <p id="header-ci" class="header-meta" aria-live="polite">n=0 · 95% CI unavailable</p>
         </div>
-        <span class="sample-pill" id="sample-pill">No rows</span>
+        <div class="header-actions">
+          <span class="sample-pill" id="sample-pill">No rows</span>
+          <button type="button" id="copy-link" class="secondary-btn" aria-label="Copy shareable experiment link">Copy link</button>
+        </div>
       </header>
+
+      <section class="caveats-bar" aria-label="Analysis caveats">
+        <p><strong>Football caveat:</strong> <span id="football-caveat">Drill movement does not isolate scheme, alignment, role, or coaching.</span></p>
+        <p><strong>Data caveat:</strong> <span id="data-caveat">Exploratory correlation only; players without Combine or play rows are excluded and small n yields wide intervals.</span></p>
+      </section>
 
       <div id="error-state" class="error-state" hidden></div>
       <div id="loading-state" class="loading-state" hidden>
