@@ -2,7 +2,15 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from bdb2027.outcomes import POSITION_GROUPS, outcome_options, position_group_for
+from bdb2027.first_link import summarize_player_play
+from bdb2027.fixtures import ROOKIE_A
+from bdb2027.outcomes import (
+    POSITION_GROUPS,
+    outcome_options,
+    position_group_for,
+    register_outcome,
+    unregister_outcome,
+)
 from bdb2027.web.app import create_app
 from bdb2027.web.service import ExperimentError, ExperimentService
 
@@ -56,3 +64,37 @@ def test_service_and_api_filter_by_position_group_and_report_opportunity_counts(
         params={"drill": "PASS_RUSH_DRILL", "outcome": "mean_player_get_off", "position_group": "WR"},
     )
     assert bad_combo.status_code == 400
+
+
+def test_shared_count_column_does_not_double_count_and_required_columns_load(bdb2027_data_root):
+    baseline = summarize_player_play(bdb2027_data_root)[ROOKIE_A]
+    shared_id = "mean_double_get_off_test"
+    extra_col_id = "mean_has_coverage_assignment_test"
+    register_outcome(
+        shared_id,
+        label="Double get-off test",
+        unit="seconds",
+        description="Test outcome sharing pass_rush_rows.",
+        position_groups=("DL",),
+        count_column="pass_rush_rows",
+        extract=lambda row: None if row.get("player_get_off") is None else float(row["player_get_off"]) * 2.0,
+    )
+    register_outcome(
+        extra_col_id,
+        label="Coverage assignment presence test",
+        unit="indicator",
+        description="Test outcome declaring a custom required column.",
+        position_groups=("DB", "DL"),
+        count_column="custom_cov_rows",
+        required_columns=("coverage_assignment",),
+        extract=lambda row: 1.0 if "coverage_assignment" in row else None,
+    )
+    try:
+        updated = summarize_player_play(bdb2027_data_root)[ROOKIE_A]
+        assert updated["pass_rush_rows"] == baseline["pass_rush_rows"]
+        assert updated["mean_player_get_off"] == baseline["mean_player_get_off"]
+        assert updated[shared_id] == baseline["mean_player_get_off"] * 2.0
+        assert updated[extra_col_id] == 1.0
+    finally:
+        unregister_outcome(shared_id)
+        unregister_outcome(extra_col_id)

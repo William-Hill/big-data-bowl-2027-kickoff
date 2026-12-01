@@ -10,7 +10,7 @@ from pathlib import Path
 
 from bdb2027.drill_phases import attempt_summaries, player_feature_summary
 from bdb2027.features import feature_required_columns
-from bdb2027.outcomes import outcome_registry
+from bdb2027.outcomes import outcome_registry, outcome_required_columns
 from bdb2027.tables import iterate_player_play_rows, load_games
 from bdb2027.tracking import iterate_combine_tracking_rows
 
@@ -61,6 +61,9 @@ def summarize_player_play(data_root_directory=None, seasons=None):
         "game_id", "play_id", "nfl_id", "team_abbr", "possession_team", "pass_result",
         "play_nullified_by_penalty", "team_coverage_man_zone", "separation_at_pass_forward", "player_get_off",
     ]
+    for extra in outcome_required_columns():
+        if extra not in columns:
+            columns.append(extra)
     registry = outcome_registry()
     regular_games = regular_season_game_ids(data_root_directory, seasons)
     summaries = defaultdict(lambda: defaultdict(float))
@@ -78,11 +81,16 @@ def summarize_player_play(data_root_directory=None, seasons=None):
         if row.get("team_coverage_man_zone") == "MAN_COVERAGE":
             outcome["man_coverage_rows"] += 1
 
+        counted_columns = set()
         for outcome_id, spec in registry.items():
             value = spec["extract"](row)
             if value is not None:
-                outcome[spec["count_column"]] += 1
+                outcome[f"{outcome_id}__count"] += 1
                 outcome[f"{outcome_id}__sum"] += value
+                count_col = spec["count_column"]
+                if count_col not in counted_columns:
+                    outcome[count_col] += 1
+                    counted_columns.add(count_col)
 
     result = {}
     for nfl_id, outcome in summaries.items():
@@ -94,10 +102,10 @@ def summarize_player_play(data_root_directory=None, seasons=None):
         }
         for outcome_id, spec in registry.items():
             count_col = spec["count_column"]
-            count = int(outcome.get(count_col, 0))
+            outcome_count = int(outcome.get(f"{outcome_id}__count", 0))
             total = outcome.get(f"{outcome_id}__sum", 0.0)
-            row[count_col] = count
-            row[outcome_id] = None if count == 0 else total / count
+            row[count_col] = int(outcome.get(count_col, 0))
+            row[outcome_id] = None if outcome_count == 0 else total / outcome_count
         result[nfl_id] = row
     return result
 

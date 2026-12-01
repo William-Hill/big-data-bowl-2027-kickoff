@@ -57,6 +57,7 @@ def register_outcome(
     higher_is_better: bool = True,
     football_caveat: str = "",
     data_caveat: str = "",
+    required_columns: tuple[str, ...] = (),
     extract: Callable[[dict], float | None] | None = None,
 ):
     """Register one player_play outcome. Works as a direct call or decorator."""
@@ -77,6 +78,7 @@ def register_outcome(
             "higher_is_better": higher_is_better,
             "football_caveat": football_caveat,
             "data_caveat": data_caveat,
+            "required_columns": tuple(required_columns),
             "extract": func,
         }
         return func
@@ -128,6 +130,16 @@ def outcome_options(position_group: str | None = None) -> list[dict]:
         if position_group is None or position_group in spec["position_groups"]:
             options.append(outcome_metadata(outcome_id))
     return options
+
+
+def outcome_required_columns() -> tuple[str, ...]:
+    """Return the union of extra player_play columns declared by registered outcomes."""
+    columns = []
+    for spec in _OUTCOME_REGISTRY.values():
+        for col in spec.get("required_columns", ()):
+            if col not in columns:
+                columns.append(col)
+    return tuple(columns)
 
 
 def _extract_pass_rush_get_off(row):
