@@ -1,6 +1,6 @@
 # Big Data Bowl 2027 workshop video prototype
 
-A deterministic 9:16 Canvas prototype for the workshop marketing video. Combine cards become a scatter chart, and the chart dots become All-22 style player dots on a field. The short cut uses only synthetic players from a fixed seed in `prototype/tracks.js`. The feature cut (`?cut=feature`, 36 seconds) uses public nflverse data (CC BY 4.0): every 2025 Combine 40 time with no names, plus two anonymized rookie edge rushers with real 40s, real sacks, and real QB hits. Its dots are drawn by hand, not tracking data. Neither cut uses competition data.
+A deterministic 9:16 Canvas prototype for the workshop marketing video. Combine cards become a scatter chart, and the chart dots become All-22 style player dots on a field. The short cut uses only synthetic players from a fixed seed in `prototype/tracks.js`. The feature cut (`?cut=feature`, 36 seconds) uses public nflverse data (CC BY 4.0): two anonymized wide receivers with matched Combine measurables, their real deep catch rates, and their quarterbacks' deep catch rate to other targets. Its dots are drawn by hand, not tracking data. Neither cut uses competition data.
 
 | File | Purpose |
 |---|---|
@@ -12,11 +12,11 @@ A deterministic 9:16 Canvas prototype for the workshop marketing video. Combine 
 | `prototype/chart.js` | Combine cards, scatter, fit line, 95% band, morph to field |
 | `prototype/draw.js` | Field and drawing helpers |
 | `prototype/scene.js` | Timeline, captions, readouts, CTA |
-| `prototype/class-data.js` | Feature cut: 2025 Combine 40s by position (no names) and anonymized Players A and B |
-| `prototype/reconstruction.js` | Feature cut: hand-drawn paths for each player's real sack |
-| `prototype/feature-combine.js` | Feature cut: A-vs-B 40 race and the class strip chart |
-| `prototype/feature-split.js` | Feature cut: split-screen sacks |
-| `prototype/feature.js` | Feature cut: timeline, season stats, Big Data Bowl 2027 question, CTA |
+| `prototype/class-data.js` | Feature cut: rounded measurables and deep-target counts for anonymized Players A and B |
+| `prototype/reconstruction.js` | Feature cut: one hand-drawn deep shot per player (catch for A, incompletion for B) |
+| `prototype/feature-combine.js` | Feature cut: A-vs-B 40 race and the matched measurables card |
+| `prototype/feature-split.js` | Feature cut: split-screen deep shots and deep catch counters |
+| `prototype/feature.js` | Feature cut: timeline, QB baseline card, Big Data Bowl 2027 question, CTA |
 | `render/capture.mjs` | Frame-by-frame capture into FFmpeg |
 
 ## Preview
@@ -57,5 +57,5 @@ ffmpeg -i out/bdb2027-short-draft.mp4 -i voiceover.wav -i music.wav \
 ## Rules
 
 - Keep the SYNTHETIC DATA tag, sample sizes, and EXPLORATORY labels on screen.
-- In the feature cut, keep players anonymized (no names, teams, dates, or draft slots), keep the "not tracking data" line, and keep the nflverse credit.
+- In the feature cut, keep players anonymized (no names, teams, seasons, or draft slots), keep the "not tracking data" line, and keep the nflverse credit.
 - Do not replace synthetic or reconstructed tracks with competition data. The competition data is CC BY-NC 4.0 and must not appear in public assets.

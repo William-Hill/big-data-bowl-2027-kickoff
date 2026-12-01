@@ -41,10 +41,10 @@ Checked on 2026-11-30. The reference the requester saw in private X favorites wa
 | Fact | Value | Source | License |
 |---|---|---|---|
 | 2027 question | "Uncover non-obvious linkages between Combine sensor tracking and regular-season NFL game performance" | [Kaggle competition overview](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027) | Quoted, high-level |
-| Combine results | 2025 40 times by position, n = 201, no names | [nflverse combine release](https://github.com/nflverse/nflverse-data/releases/tag/combine) | CC BY 4.0, credit on screen |
-| Plays and season stats | Down, distance, sack yards; sacks and QB hits | [nflverse pbp release](https://github.com/nflverse/nflverse-data/releases/tag/pbp) | CC BY 4.0, credit on screen |
+| Combine results | Rounded 40, height, weight, broad jump, and vertical for two anonymized WRs | [nflverse combine release](https://github.com/nflverse/nflverse-data/releases/tag/combine) | CC BY 4.0, credit on screen |
+| Deep targets | 20+ air-yard targets and catches, 2016–2026; QB baseline to other targets | [nflverse pbp release](https://github.com/nflverse/nflverse-data/releases/tag/pbp) | CC BY 4.0, credit on screen |
 
-The feature cut shows two real 2025 rookie edge rushers, anonymized as Player A and Player B: no names, teams, dates, or draft slots, and 40 times rounded to 0.1 s on screen. Shown values: 40 time, 2025 regular-season sacks and QB hits (summed from `sack_player_name`, `half_sack_*`, `qb_hit_*`), and the down, distance, and yards of one real sack each. Their player paths are drawn by hand and are not tracking data. Exact source rows are kept off-repo; regenerate them from nflverse when needed.
+The feature cut shows two real wide receivers, anonymized as Player A and Player B: no names, teams, seasons, or draft slots, and rounded measurables on screen. Shown values: 40, height, weight, broad jump, vertical, deep catches over deep targets (`air_yards >= 20`), and each quarterback's deep catch rate to other targets in the same season. The deep shot on the field is drawn by hand. It is not tracking data and not a specific real play. Method and caveats: `docs/case-studies/same-measurables-deep-ball.md`.
 
 The NGS/AWS ad style is matched with generic elements only: a dark field, glowing dots, a scorebug, and callout cards. The cut uses no NFL, AWS, Next Gen Stats, or team logos, and no broadcast footage.
 

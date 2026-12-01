@@ -35,22 +35,22 @@ Post copy: "A 40 time is one number. Tracking data shows the whole move. Join th
 
 Post copy: "Want to enter the NFL Big Data Bowl 2027? In 2.5 hours, map the data, measure one drill, build one exploratory link, and start a notebook. Bring Python 3.12 and a Kaggle account. Register: [LUMA LINK]. All visuals use synthetic data."
 
-## Feature cut: 36 seconds, anonymized real players (LinkedIn first)
+## Feature cut: 36 seconds, same measurables (LinkedIn first)
 
-Built as `prototype/index.html?cut=feature`. Data: nflverse, CC BY 4.0. Players are anonymized; dots are drawn by hand.
+Built as `prototype/index.html?cut=feature`. Data: nflverse, CC BY 4.0. Players are anonymized; the deep shot is drawn by hand. Source: `docs/case-studies/same-measurables-deep-ball.md`. Copy edited with the [no-ai-slop](https://github.com/petergyang/no-ai-slop) skill.
 
 | Time | On screen | Voiceover |
 |---|---|---|
-| 0.0-3.0 | "Fast in shorts. Fast on Sundays?" A and B race: 4.6 vs 4.8 | Fast in shorts. Fast on Sundays? |
-| 3.0-9.4 | Every 2025 Combine 40 by position, n = 201. EDGE row lights up; A and B pinned | 201 players ran the 40 at the 2025 Combine. Two of them: rookie edge rushers. Names withheld. |
-| 9.4-19.5 | Dots fly into a split screen. A: 2nd & 9, sack -6. B: 3rd & 5, split sack -10. Time-to-QB clocks | Here is one real sack from each, redrawn as dots. |
-| 19.5-23.4 | "Faster 40. Fewer sacks." A: 1 sack, 4 QB hits. B: 2 sacks, 5 QB hits. n = 2 · UNEQUAL SNAPS · EXPLORATORY | Season one: the faster 40 had fewer sacks. Two players, unequal snaps. |
-| 23.4-29.5 | 40 gap chip with "?" lines to both plays. Quote of the 2027 question | Big Data Bowl 2027 asks: what in the combine really predicts Sundays? |
-| 29.5-36.0 | Workshop card, REGISTER ON LUMA, credits | Find the link at our workshop. Big Data Bowl 2027. Register on Luma. |
+| 0.0-3.2 | "Same forty. Same size." A and B race to 4.5 | Same forty. Same size. Same broad jump. |
+| 3.2-9.2 | Measurables card: 40, height, weight, broad jump, vertical. Matched from 114 WRs | Two real NFL receivers, names withheld. On paper, the Combine can't tell them apart. |
+| 9.2-19.2 | Split screen: the same deep shot. A catches it, B's falls incomplete. Counters: 79 / 153 = 52%, 23 / 63 = 37% | Both get thrown deep about as often. Player A caught 79 of 153 deep balls. 52 percent. Player B caught 23 of 63. 37 percent. |
+| 19.2-24.4 | QB baseline bars: 37% vs 52%, 36% vs 37%. n, 95% ranges, EXPLORATORY | Their quarterbacks hit about 36 percent of deep throws to everyone else. B matches that. A beats it by 15 points. |
+| 24.4-29.5 | "4.5 = 4.5 · 52% ≠ 37%". 10 Hz sensor dots. Quote of the 2027 question | Same measurables. Same quarterbacks. What did the Combine miss? |
+| 29.5-36.0 | Workshop card, REGISTER ON LUMA, credits | Big Data Bowl 2027 asks what the sensors can see. Work on it with us. Register on Luma. |
 
-A 15-20 second version keeps 0-3, the split screen from 12-18, the stats card, and the CTA.
+A 15-20 second version keeps 0-3, the split screen from 12-18, the QB bars, and the CTA.
 
-## Draft concept: two ways to win (not built)
+## Reserve concept: two ways to win (not built)
 
 Source: `docs/case-studies/two-ways-to-win.md`. Players stay anonymous, and both players' strengths are shown.
 

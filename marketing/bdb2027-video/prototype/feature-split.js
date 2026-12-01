@@ -1,24 +1,57 @@
-// Split-screen beat: each anonymized player's real sack, redrawn as dots. Player A left, Player B right.
+// Split-screen beat: the same illustrative deep shot for each anonymized receiver, plus their real deep catch counts.
 (function (global) {
   "use strict";
 
   const D = global.Draw;
   const R = global.Reconstruction;
   const K = global.ClassData;
-  const SCALE = 0.5, TOP = 350, CLIP = [560, 1300];
-  const PLAY_WINDOW = [12.0, 18.0];
+  const SCALE = 0.5, TOP = 400, CLIP = [560, 1010];
+  const PLAY_WINDOW = [10.8, 15.3];
+  const COUNT = { A: [12.1, 14.2], B: [15.5, 17.4] };
   const KEYS = ["A", "B"];
   const panelX = (key) => (key === "A" ? 0 : 540);
   const playSecondsAt = (t) => D.clamp((t - PLAY_WINDOW[0]) / (PLAY_WINDOW[1] - PLAY_WINDOW[0])) * R.PLAY_SECONDS;
   const at = (player, s) => global.SyntheticData.positionAt(player, s);
-  const colorFor = (p) => (p.hero ? D.COLORS.hero : p.side === "offense" ? D.COLORS.offense : D.COLORS.defense);
-  const radiusFor = (p) => (p.hero ? 30 : p.qb ? 24 : 20);
-  const canvasPoint = (key, point) => {
-    const p = D.toPixels(point);
+  const colorFor = (p, key) => (p.hero ? K.colors[key] : p.side === "offense" ? D.COLORS.offense : D.COLORS.defense);
+  const heroStart = (key) => {
+    const p = D.toPixels(at(R[key].hero, 0));
     return { x: panelX(key) + p.x * SCALE, y: TOP + p.y * SCALE };
   };
-  // Where each of the 44 dots starts on the field, for the morph out of the chart.
-  const targets = KEYS.flatMap((key) => R[key].play.map((p) => ({ ...canvasPoint(key, at(p, 0)), color: colorFor(p), radius: radiusFor(p) * SCALE, hero: p.hero, key })));
+
+  function separation(ctx, v, s, color) {
+    const show = D.progress(s, R.PLAY_SECONDS * 0.6, v.CATCH) * (1 - D.progress(s, v.CATCH + 0.5, v.CATCH + 0.9));
+    if (show <= 0) return;
+    const h = D.toPixels(at(v.hero, s)), c = D.toPixels(at(v.cb, s));
+    ctx.save();
+    ctx.globalAlpha *= show;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([12, 10]);
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, Math.hypot(h.x - c.x, h.y - c.y), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function ball(ctx, v, s) {
+    const b = v.ballAt(s), q = D.toPixels(b);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+    ctx.beginPath();
+    ctx.ellipse(q.x, q.y, 16, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(q.x, q.y - b.h * 70);
+    ctx.rotate(-0.9);
+    ctx.scale(1 + 0.35 * b.h, 1 + 0.35 * b.h);
+    ctx.fillStyle = "#b8743a";
+    ctx.strokeStyle = "#fff6e8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 20, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
 
   function panel(ctx, t, key, fieldAlpha, dim) {
     const v = R[key];
@@ -29,63 +62,72 @@
     ctx.clip();
     ctx.translate(panelX(key), TOP);
     ctx.scale(SCALE, SCALE);
-    D.field(ctx, fieldAlpha, 1, { yardsToGoal: K.players[key].yardsToGoal, firstDown: K.players[key].firstDown });
-    if (t >= 11.0) {
-      ctx.globalAlpha = dim;
-      v.play.forEach((p) => D.trail(ctx, p, s, colorFor(p), p.hero));
-      v.play.forEach((p) => {
+    D.field(ctx, fieldAlpha, 1, { yardsToGoal: 65, firstDown: 10 });
+    const appear = D.progress(t, 10.2, 10.7);
+    if (appear > 0) {
+      ctx.globalAlpha = dim * appear;
+      v.play.forEach((p) => D.trail(ctx, p, s, colorFor(p, key), p.hero));
+      separation(ctx, v, s, K.colors[key]);
+      v.play.forEach((p, index) => {
         const q = D.toPixels(at(p, s));
-        D.dot(ctx, q.x, q.y, { radius: radiusFor(p), color: colorFor(p), label: p.hero || p.qb ? p.label : "", ring: p.hero ? 48 : 0 });
+        D.dot(ctx, q.x, q.y, { radius: p.hero ? 30 : index === 0 ? 24 : 20, color: colorFor(p, key), label: p.hero ? key : index === 0 ? "QB" : "", ring: p.hero ? 48 : 0 });
       });
-      const b = D.toPixels(v.ballAt(s));
-      const loose = v.loose(s);
-      ctx.translate(b.x + (loose ? 0 : 22), b.y - (loose ? 0 : 22));
-      ctx.rotate(loose ? s * 9 : -0.6);
-      ctx.fillStyle = "#b8743a";
-      ctx.strokeStyle = "#fff6e8";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 20, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ball(ctx, v, s);
     }
     ctx.restore();
   }
 
   function overlays(ctx, t, key, alpha) {
-    if (alpha <= 0) return;
-    const v = R[key], p = K.players[key];
+    const v = R[key], p = K.players[key], color = K.colors[key];
     const s = playSecondsAt(t);
     const x = panelX(key) + 24;
-    const color = key === "A" ? D.COLORS.hero : D.COLORS.offense;
     ctx.save();
     ctx.globalAlpha = alpha;
-    D.roundedRect(ctx, x - 8, 576, 508, 92, 18);
-    ctx.fillStyle = "rgba(2, 7, 13, 0.85)";
-    ctx.fill();
-    D.text(ctx, `${p.label} · ${p.position}`, x + 10, 612, { size: 28, weight: 900, color });
-    D.text(ctx, `40 ${p.forty.toFixed(1)} s · ${p.situation}`, x + 10, 650, { size: 24, weight: 800, font: D.MONO });
-    const clock = Math.min(s, v.eventTime);
-    D.text(ctx, `TIME TO QB  ${clock.toFixed(1)} s`, x + 10, 1250, { size: 28, weight: 900, color: s >= v.eventTime ? color : D.COLORS.ink, font: D.MONO });
-    const pop = D.progress(s, v.eventTime, v.eventTime + 0.3);
+    const pop = D.progress(s, v.CATCH, v.CATCH + 0.3);
     if (pop > 0) {
       ctx.globalAlpha = alpha * pop;
-      D.pill(ctx, p.result, x, 1196, { size: 24, color });
+      D.pill(ctx, v.result, x, 952, { size: 22, color: v.caught ? color : D.COLORS.defense });
     }
     ctx.restore();
   }
 
+  function counters(ctx, t, key, alpha) {
+    const p = K.players[key], color = K.colors[key];
+    const [start, end] = COUNT[key];
+    const u = D.progress(t, start, end);
+    const x = panelX(key) + 24;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    D.roundedRect(ctx, x - 8, 1030, 508, 300, 22);
+    ctx.fillStyle = D.COLORS.panel;
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    D.text(ctx, `${p.label} · WR`, x + 10, 1074, { size: 28, weight: 900, color });
+    D.text(ctx, "DEEP TARGETS CAUGHT · 20+ AIR YDS", x + 10, 1110, { size: 20, weight: 800, color: D.COLORS.muted });
+    D.text(ctx, u > 0 ? `${Math.round(p.made * u)} / ${Math.round(p.deep * u)}` : "– / –", x + 10, 1184, { size: 58, weight: 900, font: D.MONO });
+    const done = D.progress(t, end, end + 0.3);
+    D.text(ctx, `${p.rate}%`, x + 10, 1296, { size: 88, weight: 900, color, font: D.MONO, alpha: done });
+    D.text(ctx, `n = ${p.deep}`, x + 480, 1292, { size: 26, weight: 800, color: D.COLORS.muted, align: "right", alpha: done });
+    ctx.restore();
+  }
+
   function render(ctx, t) {
-    const fieldAlpha = D.progress(t, 9.4, 10.6);
+    const fieldAlpha = D.progress(t, 9.2, 10.2);
     if (fieldAlpha <= 0) return;
-    const dim = 1 - 0.55 * D.progress(t, 19.3, 19.9);
+    const dim = 1 - 0.55 * D.progress(t, 19.0, 19.5);
     KEYS.forEach((key) => panel(ctx, t, key, fieldAlpha * dim, dim));
     ctx.fillStyle = `rgba(226, 236, 231, ${0.5 * fieldAlpha})`;
     ctx.fillRect(538, CLIP[0], 4, CLIP[1] - CLIP[0]);
-    const show = D.progress(t, 10.8, 11.4) * (1 - D.progress(t, 19.3, 19.7));
-    KEYS.forEach((key) => overlays(ctx, t, key, show));
-    D.text(ctx, "Real play results · dots drawn by hand, not tracking data", 540, 1384, { size: 20, weight: 700, align: "center", alpha: show });
+    const show = D.progress(t, 10.6, 11.2) * (1 - D.progress(t, 19.0, 19.4));
+    if (show <= 0) return;
+    KEYS.forEach((key) => {
+      overlays(ctx, t, key, show);
+      counters(ctx, t, key, show);
+    });
+    D.text(ctx, "Catch counts are real · dots drawn by hand, not tracking data", 540, 1378, { size: 20, weight: 700, align: "center", alpha: show });
   }
 
-  global.FeatureSplit = { render, targets, PLAY_WINDOW };
+  global.FeatureSplit = { render, heroStart, PLAY_WINDOW };
 })(window);

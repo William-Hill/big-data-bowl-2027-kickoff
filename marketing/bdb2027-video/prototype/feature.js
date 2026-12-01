@@ -1,4 +1,4 @@
-// The 36-second feature cut: the real 2025 Combine class, two anonymized rookie edge rushers, and the Big Data Bowl 2027 question.
+// The 36-second feature cut: two anonymized receivers with matched Combine measurables, their deep catch rates, and the Big Data Bowl 2027 question.
 (function (global) {
   "use strict";
 
@@ -7,31 +7,28 @@
   const C = global.FeatureCombine;
   const S = global.FeatureSplit;
   const DURATION = 36;
-  const GAP = (K.players.B.forty - K.players.A.forty).toFixed(1);
-
   const HEADLINES = [
-    [0, 3.0, ["Fast in shorts.", "Fast on Sundays?"]],
-    [3.0, 9.4, [`${K.count} players ran`, `the ${K.season} 40.`]],
-    [9.4, 19.5, ["Two real rookies.", "Two real sacks."]],
-    [19.5, 23.4, ["Faster 40.", "Fewer sacks."]],
-    [23.4, 29.5, ["What links the", "combine to Sundays?"]],
+    [0, 3.2, ["Same forty.", "Same size."]],
+    [3.2, 9.2, ["Two real receivers.", "Names withheld."]],
+    [9.2, 19.2, ["Same deep role.", "52% vs 37%."]],
+    [19.2, 24.4, ["Their QBs hit 36–37%", "to everyone else."]],
+    [24.4, 29.5, ["What did the", "Combine miss?"]],
   ];
   const CAPTIONS = [
-    [0.0, 2.9, "Fast in shorts. Fast on Sundays?"],
-    [3.0, 5.9, `${K.count} players ran the 40 at the ${K.season} Combine.`],
-    [6.0, 9.3, "Two of them: rookie edge rushers. Names withheld."],
-    [9.4, 11.9, "Here is one real sack from each,"],
-    [12.0, 14.9, "redrawn as dots."],
-    [15.0, 16.9, "A: second and 9, down for minus 6."],
-    [17.0, 19.4, "B: third and 5, a split sack for minus 10."],
-    [19.5, 21.4, "Season one: the faster 40 had fewer sacks."],
-    [21.5, 23.3, "Two players, unequal snaps. n = 2."],
-    [23.4, 26.2, "Big Data Bowl 2027 asks:"],
-    [26.3, 29.4, "what in the combine really predicts Sundays?"],
-    [29.5, 32.5, "Find the link at our workshop."],
-    [32.6, 35.9, "Big Data Bowl 2027. Register on Luma."],
+    [0.0, 3.1, "Same forty. Same size. Same broad jump."],
+    [3.2, 6.1, "Two real NFL receivers, names withheld."],
+    [6.2, 9.1, "On paper, the Combine can't tell them apart."],
+    [9.2, 12.0, "Both get thrown deep about as often."],
+    [12.1, 15.4, "Player A caught 79 of 153 deep balls. 52 percent."],
+    [15.5, 19.1, "Player B caught 23 of 63. 37 percent."],
+    [19.2, 20.9, "Their quarterbacks hit about 36 percent"],
+    [21.0, 22.6, "of deep throws to everyone else."],
+    [22.7, 24.3, "B matches that. A beats it by 15 points."],
+    [24.4, 26.9, "Same measurables. Same quarterbacks."],
+    [27.0, 29.4, "What did the Combine miss?"],
+    [29.5, 32.5, "Big Data Bowl 2027 asks what the sensors can see."],
+    [32.6, 35.9, "Work on it with us. Register on Luma."],
   ];
-  const sourceFor = (index) => (index === 11 ? C.marker("A") : index === 33 ? C.marker("B") : C.DOTS[(index * 37 + 5) % C.DOTS.length]);
 
   function fitText(ctx, value, x, y, maxWidth, options) {
     ctx.save();
@@ -41,97 +38,72 @@
     D.text(ctx, value, x, y, { ...options, size: width > maxWidth ? Math.floor((options.size * maxWidth) / width) : options.size });
   }
 
-  function markers(ctx, t) {
-    const alpha = D.progress(t, 6.0, 6.5) * (1 - D.progress(t, 9.4, 9.6));
-    if (alpha <= 0) return;
-    ["A", "B"].forEach((key) => {
-      const m = C.marker(key), p = K.players[key];
-      const color = key === "A" ? D.COLORS.hero : D.COLORS.offense;
-      D.dot(ctx, m.x, m.y, { radius: 18, color, label: key, ring: 30, alpha });
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      const up = key === "A" ? -1 : 1;
-      D.pill(ctx, `${p.label} · ${p.position} · 40 ${p.forty.toFixed(1)} s`, key === "A" ? 110 : 930, m.y + up * 210 + 10, { size: 24, color, align: key === "A" ? "left" : "right" });
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(m.x, m.y + up * 32);
-      ctx.lineTo(m.x, m.y + up * 180);
-      ctx.stroke();
-      ctx.restore();
-    });
-  }
-
   function morph(ctx, t) {
-    if (t < 9.3 || t > 11.1) return;
-    S.targets.forEach((target, index) => {
-      const from = sourceFor(index);
-      const fly = D.progress(t, 9.4 + (index % 22) * 0.03, 10.6 + (index % 22) * 0.03);
-      D.dot(ctx, D.mix(from.x, target.x, fly), D.mix(from.y, target.y, fly), {
-        radius: D.mix(target.hero ? 18 : 7, target.radius, fly),
-        color: target.hero ? (target.key === "A" ? D.COLORS.hero : D.COLORS.offense) : fly < 0.5 ? D.COLORS.offense : target.color,
-      });
+    if (t < 9.0 || t > 10.6) return;
+    const u = D.progress(t, 9.0, 10.4);
+    ["A", "B"].forEach((key) => {
+      const from = C.badge(key), to = S.heroStart(key);
+      D.dot(ctx, D.mix(from.x, to.x, u), D.mix(from.y, to.y, u), { radius: D.mix(22, 15, u), color: K.colors[key], label: key, ring: D.mix(34, 24, u) });
     });
   }
 
-  function question(ctx, t) {
-    const alpha = D.progress(t, 23.4, 24.0) * (1 - D.progress(t, 29.1, 29.5));
-    if (alpha <= 0) return;
-    const draw = D.progress(t, 23.8, 25.1);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    D.roundedRect(ctx, 330, 600, 420, 110, 22);
-    ctx.fillStyle = D.COLORS.panel;
-    ctx.fill();
-    ctx.strokeStyle = D.COLORS.hero;
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    D.text(ctx, "COMBINE 40 GAP", 540, 640, { size: 22, weight: 800, color: D.COLORS.muted, align: "center" });
-    D.text(ctx, `≈ ${GAP} s`, 540, 692, { size: 48, weight: 900, color: D.COLORS.hero, align: "center", font: D.MONO });
-    ctx.setLineDash([14, 12]);
-    [270, 810].forEach((x) => {
-      ctx.beginPath();
-      ctx.moveTo(540, 710);
-      ctx.lineTo(D.mix(540, x, draw), D.mix(710, 940, draw));
-      ctx.stroke();
-      if (draw > 0.9) D.text(ctx, "?", x, 1010, { size: 90, weight: 900, color: D.COLORS.hero, align: "center" });
-    });
-    ctx.setLineDash([]);
-    const quote = D.progress(t, 24.6, 25.2);
-    D.roundedRect(ctx, 70, 1080, 860, 250, 24);
-    ctx.fillStyle = `rgba(2, 7, 13, ${0.92 * quote})`;
-    ctx.fill();
-    K.question.forEach((line, row) => D.text(ctx, line, 100, 1140 + row * 52, { size: 36, weight: 800, alpha: quote }));
-    D.text(ctx, `— ${K.questionSource}`, 100, 1300, { size: 24, weight: 700, color: D.COLORS.offense, alpha: quote });
-    ctx.restore();
-  }
-
-  function seasonStats(ctx, t) {
-    const alpha = D.progress(t, 19.5, 20.0) * (1 - D.progress(t, 23.2, 23.6));
+  function quarterbacks(ctx, t) {
+    const alpha = D.progress(t, 19.2, 19.7) * (1 - D.progress(t, 24.2, 24.6));
     if (alpha <= 0) return;
     ctx.fillStyle = `rgba(6, 17, 29, ${0.82 * alpha})`;
     ctx.fillRect(0, 0, D.WIDTH, D.HEIGHT);
     ctx.save();
     ctx.globalAlpha = alpha;
     ["A", "B"].forEach((key, row) => {
-      const p = K.players[key], y = 600 + row * 230, color = key === "A" ? D.COLORS.hero : D.COLORS.offense;
-      D.roundedRect(ctx, 70, y, 860, 200, 28);
+      const p = K.players[key], y = 600 + row * 290, color = K.colors[key];
+      D.roundedRect(ctx, 70, y, 940, 260, 28);
       ctx.fillStyle = D.COLORS.panel;
       ctx.fill();
       ctx.strokeStyle = color;
       ctx.lineWidth = 3;
       ctx.stroke();
-      D.text(ctx, `${p.label} · 40 ${p.forty.toFixed(1)} s`, 110, y + 56, { size: 30, weight: 900, color });
-      D.text(ctx, p.sacks, 110, y + 166, { size: 100, weight: 900, font: D.MONO });
-      D.text(ctx, "sacks", 190, y + 166, { size: 36, weight: 800, color: D.COLORS.muted });
-      D.text(ctx, p.hits, 520, y + 166, { size: 100, weight: 900, font: D.MONO });
-      D.text(ctx, "QB hits", 600, y + 166, { size: 36, weight: 800, color: D.COLORS.muted });
+      D.text(ctx, p.label, 110, y + 52, { size: 30, weight: 900, color });
+      const edge = p.rate - p.qbRate;
+      D.text(ctx, `${edge >= 0 ? "+" : ""}${edge} PTS`, 970, y + 52, { size: 34, weight: 900, color, align: "right", font: D.MONO, alpha: D.progress(t, 21.6, 22.2) });
+      [["HIS QBs, DEEP, TO OTHER TARGETS", p.qbRate, "rgba(226, 236, 231, 0.55)"], ["HIM", p.rate, color]].forEach(([label, value, fill], i) => {
+        const by = y + 104 + i * 80;
+        const grow = D.progress(t, 19.6 + row * 0.6 + i * 0.4, 20.4 + row * 0.6 + i * 0.4);
+        D.text(ctx, label, 110, by, { size: 22, weight: 800, color: D.COLORS.muted });
+        ctx.fillStyle = fill;
+        ctx.fillRect(110, by + 14, ((640 * value) / 60) * grow, 30);
+        D.text(ctx, `${Math.round(value * grow)}%`, 970, by + 42, { size: 36, weight: 900, align: "right", font: D.MONO });
+      });
     });
-    D.text(ctx, `${K.season} regular season · nflverse play-by-play`, 70, 1100, { size: 24, weight: 600, color: D.COLORS.muted });
-    D.pill(ctx, "n = 2 players", 70, 1190, { size: 32, color: D.COLORS.caution });
-    D.pill(ctx, "UNEQUAL SNAPS", 360, 1190, { size: 32, color: D.COLORS.caution });
-    D.pill(ctx, "EXPLORATORY", 70, 1280, { size: 32, color: D.COLORS.caution });
-    D.text(ctx, `Every ${K.season} 40: n = ${K.count}`, 400, 1280, { size: 32, weight: 800 });
+    const A = K.players.A, B = K.players.B;
+    D.pill(ctx, `n = ${A.deep} and ${B.deep} deep targets`, 70, 1200, { size: 28, color: D.COLORS.caution });
+    D.pill(ctx, "EXPLORATORY", 70, 1280, { size: 28, color: D.COLORS.caution });
+    D.text(ctx, `95% range: A ${A.range} · B ${B.range}`, 340, 1282, { size: 26, weight: 800 });
+    D.text(ctx, "QB baseline: same QB and season, 20+ air-yard passes to other targets", 70, 1350, { size: 22, weight: 600, color: D.COLORS.muted });
+    ctx.restore();
+  }
+
+  function question(ctx, t) {
+    const alpha = D.progress(t, 24.4, 24.9) * (1 - D.progress(t, 29.1, 29.5));
+    if (alpha <= 0) return;
+    ctx.fillStyle = `rgba(6, 17, 29, ${0.7 * alpha})`;
+    ctx.fillRect(0, 0, D.WIDTH, D.HEIGHT);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    D.text(ctx, "40:   4.5  =  4.5", 540, 650, { size: 50, weight: 900, align: "center", font: D.MONO });
+    D.text(ctx, "DEEP: 52%  ≠  37%", 540, 735, { size: 50, weight: 900, align: "center", font: D.MONO, color: D.COLORS.hero });
+    const reveal = D.progress(t, 24.7, 26.7);
+    for (let i = 0; i < 30; i += 1) {
+      const u = i / 29;
+      if (u > reveal) break;
+      D.dot(ctx, 120 + u * 840, 1000 - Math.sin(u * Math.PI) * 140, { radius: 9, color: D.COLORS.offense, alpha: 0.35 + 0.65 * u });
+    }
+    D.text(ctx, "COMBINE SENSORS · 10 Hz · one dot every 0.1 s", 540, 1045, { size: 24, weight: 800, color: D.COLORS.muted, align: "center", alpha: reveal });
+    const quote = D.progress(t, 26.4, 27.0);
+    D.roundedRect(ctx, 70, 1090, 940, 250, 24);
+    ctx.fillStyle = `rgba(2, 7, 13, ${0.92 * quote})`;
+    ctx.fill();
+    K.question.forEach((line, row) => D.text(ctx, line, 100, 1150 + row * 52, { size: 36, weight: 800, alpha: quote }));
+    D.text(ctx, `— ${K.questionSource}`, 100, 1310, { size: 24, weight: 700, color: D.COLORS.offense, alpha: quote });
     ctx.restore();
   }
 
@@ -144,7 +116,7 @@
     ctx.fillRect(0, 0, D.WIDTH, 540);
     if (t >= 29.5) return;
     D.text(ctx, "BIG DATA BOWL 2027 · WORKSHOP", 70, 262, { size: 30, weight: 800, color: D.COLORS.offense });
-    const tag = t < 9.4 ? ["REAL DATA", D.COLORS.offense] : t < 19.5 ? ["DRAWN DOTS", D.COLORS.hero] : ["EXPLORATORY", D.COLORS.hero];
+    const tag = t < 9.2 ? ["REAL COMBINE DATA", D.COLORS.offense] : t < 19.2 ? ["DRAWN DOTS", D.COLORS.hero] : ["EXPLORATORY", D.COLORS.hero];
     D.pill(ctx, tag[0], 930, 264, { size: 24, align: "right", color: tag[1] });
     HEADLINES.forEach(([start, end, lines]) => {
       const alpha = (start === 0 ? 1 : D.progress(t, start, start + 0.35)) * (1 - D.progress(t, end - 0.2, end + 0.15));
@@ -183,7 +155,7 @@
     D.text(ctx, "BIG DATA BOWL 2027", 70, y + 40, { size: 40, weight: 800, color: D.COLORS.offense });
     D.text(ctx, "Workshop", 70, y + 150, { size: 120, weight: 900 });
     D.text(ctx, "RenderATL × Cognition", 70, y + 220, { size: 40, weight: 700, color: D.COLORS.muted });
-    ["Map the combine data", "Measure one drill", "Link it to Sundays, with n"].forEach((item, row) => {
+    ["Map the combine data", "Measure one movement", "Link it to Sundays, with n"].forEach((item, row) => {
       const a = D.progress(t, 30.1 + row * 0.25, 30.5 + row * 0.25);
       D.dot(ctx, 92, y + 323 + row * 82, { radius: 12, color: [D.COLORS.offense, D.COLORS.defense, D.COLORS.hero][row], alpha: a });
       D.text(ctx, item, 126, y + 338 + row * 82, { size: 46, weight: 800, alpha: a });
@@ -212,11 +184,10 @@
     ctx.fillRect(0, 0, D.WIDTH, D.HEIGHT);
     S.render(ctx, t);
     C.race(ctx, t);
-    C.chart(ctx, t);
-    markers(ctx, t);
+    C.cards(ctx, t);
     morph(ctx, t);
+    quarterbacks(ctx, t);
     question(ctx, t);
-    seasonStats(ctx, t);
     header(ctx, t);
     callToAction(ctx, t, options.lumaLabel || "Link in post");
     captions(ctx, t);
