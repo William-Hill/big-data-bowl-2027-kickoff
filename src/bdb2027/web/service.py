@@ -6,29 +6,12 @@ these method calls. Tests can exercise this module without a browser or server.
 from pathlib import Path
 
 from bdb2027.config import data_root as configured_data_root
+from bdb2027.features import feature_metadata, feature_options, get_feature
 from bdb2027.files import COMBINE_TRACKING_RELATIVE_PATH, GAMES_RELATIVE_PATH, PLAYERS_RELATIVE_PATH
 from bdb2027.first_link import drill_feature_rows, first_link_report, join_feature_rows, summarize_player_play
 from bdb2027.io import data_file_path
 from bdb2027.tables import load_combine_results, load_players
 from bdb2027.tracking import iterate_combine_tracking_rows
-
-FEATURE_OPTIONS = {
-    "mean_speed_gain_after_turn": {
-        "label": "Speed gain after turn",
-        "unit": "yards per second",
-        "description": "Top speed in the second after the sharpest turn minus speed at the turn.",
-    },
-    "mean_speed_at_turn": {
-        "label": "Speed at turn",
-        "unit": "yards per second",
-        "description": "Speed at the sharpest detected turn.",
-    },
-    "mean_top_speed": {
-        "label": "Top speed",
-        "unit": "yards per second",
-        "description": "Mean top speed across valid drill attempts.",
-    },
-}
 
 OUTCOME_OPTIONS = {
     "mean_player_get_off": {
@@ -88,7 +71,7 @@ class ExperimentService:
         return {
             "drills": self._available_drills(),
             "default_drill": DEFAULT_DRILL,
-            "features": [{"id": key, **value} for key, value in FEATURE_OPTIONS.items()],
+            "features": feature_options(),
             "outcomes": [{"id": key, **value} for key, value in OUTCOME_OPTIONS.items()],
             "seasons": list(SEASONS),
             "draft_years": self._available_draft_years(),
@@ -98,7 +81,7 @@ class ExperimentService:
             draft_year=None, season=None):
         """Run one experiment and return report metadata plus joined player rows."""
         self._require_ready()
-        if feature_name not in FEATURE_OPTIONS:
+        if get_feature(feature_name) is None:
             raise ExperimentError(f"Unknown feature {feature_name!r}.")
         if outcome_name not in OUTCOME_OPTIONS:
             raise ExperimentError(f"Unknown outcome {outcome_name!r}.")
@@ -143,7 +126,7 @@ class ExperimentService:
         report = first_link_report(joined, feature_name, outcome_name)
         return {
             "report": report,
-            "feature": {"id": feature_name, **FEATURE_OPTIONS[feature_name]},
+            "feature": feature_metadata(feature_name),
             "outcome": {"id": outcome_name, **OUTCOME_OPTIONS[outcome_name]},
             "drill": drill_name,
             "filters": {"draft_year": draft_year, "season": season},
