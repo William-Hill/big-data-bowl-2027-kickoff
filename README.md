@@ -86,6 +86,15 @@ BDB2027_DATA_ROOT=data/fixture .venv/bin/uvicorn bdb2027.web.app:app --reload
 
 Open `http://localhost:8000`. The app uses fixture data by default. Read `docs/web-platform.md` for the API, Docker path, Render deployment path, and teaching sequence.
 
+## Run experiments from the CLI
+
+```sh
+.venv/bin/bdb2027 options --data-root data/fixture
+.venv/bin/bdb2027 experiment --data-root data/fixture --drill PASS_RUSH_DRILL --feature mean_speed_gain_after_turn --outcome mean_player_get_off --position-group DL
+```
+
+Add `--json` to print machine-readable output.
+
 ## Teaching files
 
 - `MISSION.md`, `RESOURCES.md`, `lessons/`, and `learning-records/` use the workshop teaching format.

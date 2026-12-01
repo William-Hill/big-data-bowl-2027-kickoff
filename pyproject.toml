@@ -30,6 +30,9 @@ dev = [
     "ruff>=0.7",
 ]
 
+[project.scripts]
+bdb2027 = "bdb2027.cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
