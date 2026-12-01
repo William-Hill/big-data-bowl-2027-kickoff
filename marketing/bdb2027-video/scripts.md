@@ -50,6 +50,19 @@ Built as `prototype/index.html?cut=feature`. Data: nflverse, CC BY 4.0. Players 
 
 A 15-20 second version keeps 0-3, the split screen from 12-18, the stats card, and the CTA.
 
+## Draft concept: two ways to win (not built)
+
+Source: `docs/case-studies/two-ways-to-win.md`. Players stay anonymous, and both players' strengths are shown.
+
+| Beat | On screen | Voiceover |
+|---|---|---|
+| Hook | "Faster 40 = more open?" | Does a faster 40 mean you get open? |
+| Class | 162 receivers, 40 time vs separation. Depth twist | Not by itself. Fast receivers run deeper routes, where everyone is covered tighter. |
+| Player A | 4.62 s · 2.85 yd open · 6.4 yd cushion | Player A wins by getting open. |
+| Player B | 4.40 s · deep role · 12 TDs · 8 QBs | Player B wins when he's covered: same catches, more yards, more touchdowns. |
+| Question | "Two ways to win. Can the Combine see both?" | Big Data Bowl 2027 asks what Combine tracking can see that a stopwatch can't. |
+| CTA | Workshop card, Luma | Find out at our workshop. Register on Luma. |
+
 ## Voiceover notes
 
 - Say "forty" as a word. Say "n" as "the sample size" in voiceover; show "n" on screen.
