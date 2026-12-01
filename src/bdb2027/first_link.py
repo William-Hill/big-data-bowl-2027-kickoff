@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from bdb2027.drill_phases import attempt_summaries, player_feature_summary
+from bdb2027.features import feature_required_columns
 from bdb2027.tables import iterate_player_play_rows, load_games
 from bdb2027.tracking import iterate_combine_tracking_rows
 
@@ -106,7 +107,10 @@ def summarize_player_play(data_root_directory=None, seasons=None):
 
 def drill_feature_rows(drill_name, data_root_directory=None, draft_years=None):
     """Return player-level movement features for one Combine drill."""
-    columns = ["nfl_id", "event_id", "drill_name", "attempt", "time", "s", "dir"]
+    columns = ["nfl_id", "event_id", "drill_name", "attempt", "time", "x", "y", "s", "dir"]
+    for extra in feature_required_columns():
+        if extra not in columns:
+            columns.append(extra)
     rows = iterate_combine_tracking_rows(data_root_directory, columns=columns, draft_years=draft_years, drill_names={drill_name})
     return player_feature_summary(attempt_summaries(rows))
 

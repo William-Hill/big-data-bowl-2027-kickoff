@@ -57,3 +57,25 @@ def test_registering_toy_feature_works_through_service_and_api(bdb2027_data_root
         assert api_experiment.json()["feature"]["id"] == feature_id
     finally:
         unregister_feature(feature_id)
+
+
+def test_registered_feature_receives_frame_coordinates(bdb2027_data_root):
+    feature_id = "mean_x_span"
+    register_feature(
+        feature_id,
+        label="X-axis span",
+        unit="yards",
+        description="Horizontal displacement across an attempt.",
+        compute=lambda frames, _summary: max(f["x"] for f in frames) - min(f["x"] for f in frames),
+    )
+    try:
+        service = ExperimentService(bdb2027_data_root)
+        result = service.run(
+            drill_name="PASS_RUSH_DRILL",
+            feature_name=feature_id,
+            outcome_name="mean_player_get_off",
+        )
+        assert result["rows"]
+        assert all(row[feature_id] is not None and row[feature_id] >= 0.0 for row in result["rows"])
+    finally:
+        unregister_feature(feature_id)

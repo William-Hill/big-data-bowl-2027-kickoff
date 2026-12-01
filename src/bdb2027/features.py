@@ -25,6 +25,7 @@ def register_feature(
     unit: str,
     description: str,
     compute: Callable[[list[dict], dict], float | None] | None = None,
+    required_columns: tuple[str, ...] = (),
 ):
     """Register one drill feature by id. Works as a direct call or decorator."""
     def _attach(func):
@@ -35,6 +36,7 @@ def register_feature(
             "unit": unit,
             "description": description,
             "compute": func,
+            "required_columns": tuple(required_columns),
         }
         return func
 
@@ -77,6 +79,17 @@ def feature_options() -> list[dict]:
     """Return public metadata dicts for all registered features."""
     _ensure_builtins()
     return [feature_metadata(feature_id) for feature_id in _FEATURE_REGISTRY]
+
+
+def feature_required_columns() -> tuple[str, ...]:
+    """Return the union of extra combine_tracking columns declared by registered features."""
+    _ensure_builtins()
+    columns = []
+    for spec in _FEATURE_REGISTRY.values():
+        for col in spec.get("required_columns", ()):
+            if col not in columns:
+                columns.append(col)
+    return tuple(columns)
 
 
 def compute_attempt_features(frames: list[dict], summary: dict) -> dict[str, float | None]:
