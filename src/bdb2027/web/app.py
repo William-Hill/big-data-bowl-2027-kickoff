@@ -38,8 +38,8 @@ def create_app(data_root=None, log_path=None):
         return service.status()
 
     @app.get("/api/options")
-    def options():
-        return service.options()
+    def options(position_group: str | None = Query(default=None)):
+        return service.options(position_group=position_group)
 
     @app.get("/api/experiment")
     def experiment(
@@ -48,8 +48,9 @@ def create_app(data_root=None, log_path=None):
         outcome: str = "mean_player_get_off",
         draft_year: int | None = Query(default=None),
         season: int | None = Query(default=None),
+        position_group: str | None = Query(default=None),
     ):
-        return service.run(drill, feature, outcome, draft_year, season)
+        return service.run(drill, feature, outcome, draft_year, season, position_group=position_group)
 
     @app.get("/api/experiments")
     def experiments(limit: int = Query(default=50, ge=1, le=200)):
