@@ -17,7 +17,7 @@ def test_service_options_use_fixture_data(bdb2027_data_root):
         "mean_speed_at_turn",
         "mean_top_speed",
     }
-    assert options["draft_years"] == [2023, 2024]
+    assert options["draft_years"] == [2023, 2024, 2025]
 
 
 def test_service_run_returns_report_and_joined_rows(bdb2027_data_root):
@@ -25,9 +25,10 @@ def test_service_run_returns_report_and_joined_rows(bdb2027_data_root):
 
     result = service.run()
 
-    assert result["report"]["feature"]["rows"] == 4
-    assert result["report"]["players"] == 4
-    assert result["row_count"] == 4
+    assert result["report"]["feature"]["rows"] == 12
+    assert result["report"]["feature"]["interval_95"] is not None
+    assert result["report"]["players"] == 18
+    assert result["row_count"] == 18
     first = result["rows"][0]
     assert first["display_name"]
     assert first["position"]
@@ -53,7 +54,7 @@ def test_api_serves_status_options_and_experiment(bdb2027_data_root):
     assert status.json()["ready"] is True
     assert options.status_code == 200
     assert result.status_code == 200
-    assert result.json()["report"]["feature"]["rows"] == 4
+    assert result.json()["report"]["feature"]["rows"] == 12
 
 
 def test_api_returns_400_for_an_unknown_feature(bdb2027_data_root):
