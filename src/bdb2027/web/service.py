@@ -53,6 +53,7 @@ class ExperimentService:
         self.log_path = DEFAULT_LOG_PATH if log_path is None else Path(log_path)
         self._drill_names = None
         self._experiment_cache = {}
+        self._full_rows_cache = {}
         self._git_sha_cache = None
 
     def status(self):
@@ -128,9 +129,16 @@ class ExperimentService:
 
     def export_csv(self, drill_name=DEFAULT_DRILL, feature_name="mean_speed_gain_after_turn",
                    outcome_name="mean_player_get_off", draft_year=None, season=None):
-        """Return the joined player rows of one experiment as CSV text."""
+        """Return all joined player rows of one experiment as CSV text (not capped to display rows)."""
         result = self.run(drill_name, feature_name, outcome_name, draft_year, season, record_log=False)
-        rows = result["rows"]
+        key = (
+            result["drill"],
+            result["feature"]["id"],
+            result["outcome"]["id"],
+            result["filters"]["draft_year"],
+            result["filters"]["season"],
+        )
+        rows = self._full_rows_cache.get(key, result["rows"])
         buffer = io.StringIO()
         fieldnames = list(rows[0].keys()) if rows else []
         writer = csv.DictWriter(buffer, fieldnames=fieldnames)
@@ -165,13 +173,17 @@ class ExperimentService:
 
     def _git_sha(self):
         if self._git_sha_cache is None:
-            completed = subprocess.run(
-                ["git", "rev-parse", "--short", "HEAD"],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self._git_sha_cache = completed.stdout.strip() if completed.returncode == 0 and completed.stdout.strip() else "unknown"
+            try:
+                completed = subprocess.run(
+                    ["git", "rev-parse", "--short", "HEAD"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            except OSError:
+                self._git_sha_cache = "unknown"
+            else:
+                self._git_sha_cache = completed.stdout.strip() if completed.returncode == 0 and completed.stdout.strip() else "unknown"
         return self._git_sha_cache
 
     def _run_uncached(self, drill_name, feature_name, outcome_name, draft_year, season):
@@ -198,6 +210,8 @@ class ExperimentService:
             })
         descending = outcome_name == "mean_separation_at_pass_forward"
         rows.sort(key=lambda row: (row.get(outcome_name) is None, row.get(outcome_name) or 0), reverse=descending)
+        key = (drill_name, feature_name, outcome_name, draft_year, season)
+        self._full_rows_cache[key] = rows
         report = first_link_report(joined, feature_name, outcome_name)
         return {
             "report": report,

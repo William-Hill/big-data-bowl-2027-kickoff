@@ -54,3 +54,34 @@ def test_api_serves_experiment_log_and_csv_export(bdb2027_data_root, tmp_path):
     assert "text/csv" in csv_resp.headers["content-type"]
     rows = list(csv.DictReader(io.StringIO(csv_resp.text)))
     assert len(rows) == 4
+
+
+def test_service_degrades_gracefully_without_git_executable(bdb2027_data_root, tmp_path, monkeypatch):
+    import bdb2027.web.service as service_module
+
+    def missing_git(*_args, **_kwargs):
+        raise FileNotFoundError("git not found")
+
+    monkeypatch.setattr(service_module.subprocess, "run", missing_git)
+    log_path = tmp_path / "experiments.jsonl"
+    service = ExperimentService(bdb2027_data_root, log_path=log_path)
+    result = service.run(drill_name="PASS_RUSH_DRILL")
+    assert result["row_count"] == 4
+    recent = service.recent_experiments(limit=5)
+    assert len(recent) == 1
+    assert recent[0]["git_sha"] == "unknown"
+
+
+def test_export_csv_includes_all_rows_beyond_max_table_rows(bdb2027_data_root, tmp_path, monkeypatch):
+    import bdb2027.web.service as service_module
+
+    monkeypatch.setattr(service_module, "MAX_TABLE_ROWS", 2)
+    service = ExperimentService(bdb2027_data_root, log_path=tmp_path / "experiments.jsonl")
+    result = service.run(drill_name="PASS_RUSH_DRILL")
+    assert result["table_truncated"] is True
+    assert len(result["rows"]) == 2
+    assert result["row_count"] == 4
+
+    csv_text = service.export_csv(drill_name="PASS_RUSH_DRILL")
+    parsed = list(csv.DictReader(io.StringIO(csv_text)))
+    assert len(parsed) == 4
