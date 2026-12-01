@@ -12,8 +12,7 @@ check:
 	.venv/bin/python scripts/check_data.py --data-root data/fixture --joins
 
 doctor:
-	@if [ -f scripts/doctor.py ]; then .venv/bin/python scripts/doctor.py --data-root data/fixture; else echo "doctor preflight not installed yet (see issue #2)"; fi
-
+	.venv/bin/python scripts/doctor.py --data-root data/fixture
 test:
 	.venv/bin/python -m pytest
 
