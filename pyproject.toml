@@ -17,6 +17,9 @@ analysis = [
 data = [
     "kaggle>=1.7",
 ]
+cache = [
+    "pyarrow>=18.0",
+]
 web = [
     "fastapi>=0.121,<0.166",
     "uvicorn>=0.35,<0.55",

@@ -5,6 +5,7 @@ select columns, filter rows, and convert values only after a row passes each fil
 """
 import csv
 
+from bdb2027.cache import cache_path_for, iterate_parquet_rows, pyarrow_available, read_parquet_header
 from bdb2027.io import clean_csv_value, data_file_path
 
 BDB2027_RAW_DIRECTORY = "raw/bdb2027"
@@ -79,6 +80,16 @@ def iterate_selected_rows(relative_path, columns=None, filters=None, converters=
         unselected = [name for name in converters if name not in columns]
         if unselected:
             raise ValueError(f"The converters name columns not selected: {', '.join(unselected)}.")
+
+    cache_file = cache_path_for(relative_path, data_root_directory)
+    if pyarrow_available() and cache_file.is_file():
+        header = read_parquet_header(cache_file)
+        selected_names = list(header) if columns is None else list(columns)
+        column_indexes(header, selected_names, relative_path)
+        column_indexes(header, list(checked_filters), relative_path)
+        column_indexes(header, list(converters), relative_path)
+        return iterate_parquet_rows(cache_file, selected_names, checked_filters, converters)
+
     header = read_header(relative_path, data_root_directory)
     selected_names = list(header) if columns is None else list(columns)
     selected_indexes = column_indexes(header, selected_names, relative_path)
