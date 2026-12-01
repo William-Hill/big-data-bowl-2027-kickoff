@@ -1,5 +1,6 @@
 """Preflight environment and data checks for the Big Data Bowl 2027 starter."""
 import os
+import shlex
 import shutil
 import sys
 from importlib.util import find_spec
@@ -7,7 +8,7 @@ from pathlib import Path
 
 from bdb2027.config import data_root as default_data_root
 from bdb2027.config import load_dotenv
-from bdb2027.data_map import REQUIRED_COLUMNS, inspect_competition_files
+from bdb2027.data_map import RELATIVE_PATHS, REQUIRED_COLUMNS, inspect_file
 
 MINIMUM_PYTHON = (3, 12)
 MINIMUM_FREE_GIB = 2.5
@@ -100,6 +101,33 @@ def _check_disk_space(root, free_bytes):
     }
 
 
+def _data_fix_command(root, mode):
+    quoted = shlex.quote(str(root))
+    if mode == "fixture":
+        return f".venv/bin/python scripts/write_fixture_data.py --data-root {quoted}"
+    return f".venv/bin/python scripts/download_data.py --data-root {quoted}"
+
+
+def _safe_inspect_competition_files(root):
+    rows = []
+    for relative_path in RELATIVE_PATHS:
+        try:
+            row = inspect_file(relative_path, root)
+            row["unreadable"] = False
+        except (StopIteration, OSError, UnicodeDecodeError):
+            path = Path(root) / relative_path
+            row = {
+                "relative_path": relative_path,
+                "exists": path.is_file(),
+                "size_bytes": path.stat().st_size if path.is_file() else None,
+                "columns": [],
+                "missing_columns": sorted(REQUIRED_COLUMNS.get(relative_path, set())),
+                "unreadable": True,
+            }
+        rows.append(row)
+    return rows
+
+
 def _check_competition_files(inspection_rows, root, mode):
     missing = [row["relative_path"] for row in inspection_rows if not row["exists"]]
     present_count = len(inspection_rows) - len(missing)
@@ -107,42 +135,35 @@ def _check_competition_files(inspection_rows, root, mode):
     detail = f"{present_count}/{len(inspection_rows)} competition files present"
     if missing:
         detail += f" (missing: {', '.join(missing[:3])}{'...' if len(missing) > 3 else ''})"
-    fix_command = (
-        f".venv/bin/python scripts/write_fixture_data.py --data-root {root}"
-        if mode == "fixture"
-        else ".venv/bin/python scripts/download_data.py"
-    )
     return {
         "name": "competition_files",
         "ok": ok,
         "required": True,
         "detail": detail,
-        "fix": None if ok else fix_command,
+        "fix": None if ok else _data_fix_command(root, mode),
     }
 
 
 def _check_required_columns(inspection_rows, root, mode):
     checked = [row for row in inspection_rows if row["exists"]]
+    unreadable = [row["relative_path"] for row in checked if row.get("unreadable")]
     problems = [(row["relative_path"], row["missing_columns"]) for row in checked if row["missing_columns"]]
-    ok = len(checked) == len(REQUIRED_COLUMNS) and not problems
-    if problems:
+    ok = len(checked) == len(REQUIRED_COLUMNS) and not problems and not unreadable
+    if unreadable:
+        detail = f"unreadable or empty CSV header in {len(unreadable)} file(s): {', '.join(unreadable[:2])}"
+    elif problems:
         summary = "; ".join(f"{path}: {', '.join(cols)}" for path, cols in problems[:2])
         detail = f"missing required columns in {len(problems)} file(s): {summary}"
     elif len(checked) < len(REQUIRED_COLUMNS):
         detail = f"checked {len(checked)}/{len(REQUIRED_COLUMNS)} files; missing files prevent full column check"
     else:
         detail = f"all required columns present across {len(checked)} files"
-    fix_command = (
-        f".venv/bin/python scripts/write_fixture_data.py --data-root {root}"
-        if mode == "fixture"
-        else ".venv/bin/python scripts/download_data.py"
-    )
     return {
         "name": "required_columns",
         "ok": ok,
         "required": True,
         "detail": detail,
-        "fix": None if ok else fix_command,
+        "fix": None if ok else _data_fix_command(root, mode),
     }
 
 
@@ -157,7 +178,7 @@ def run_doctor(data_root_directory=None, *, environ=None, python_version=None, f
     mode = detect_mode(root)
     version = sys.version_info if python_version is None else python_version
     module_check = (lambda name: find_spec(name) is not None) if has_module is None else has_module
-    inspection_rows = inspect_competition_files(root)
+    inspection_rows = _safe_inspect_competition_files(root)
 
     checks = [
         _check_python(version),
