@@ -114,14 +114,24 @@ def small_table_join_report(data_root_directory=None):
     }
 
 
+_CATALOG_TRACKING_COLUMNS = {"drill_name", "nfl_id", "event_id", "draft_year", "attempt"}
+_CATALOG_PLAYER_COLUMNS = {"nfl_id", "nfl_position"}
+
+
 def drill_catalog(data_root_directory=None):
     """Return aggregate Combine drill counts without emitting raw rows or player names."""
     root = default_data_root(data_root_directory)
     if not (root / COMBINE_TRACKING_RELATIVE_PATH).is_file() or not (root / PLAYERS_RELATIVE_PATH).is_file():
         return []
+    try:
+        header = set(read_header(COMBINE_TRACKING_RELATIVE_PATH, root))
+        player_header = set(read_header(PLAYERS_RELATIVE_PATH, root))
+    except (StopIteration, OSError):
+        return []
+    if not _CATALOG_TRACKING_COLUMNS.issubset(header) or not _CATALOG_PLAYER_COLUMNS.issubset(player_header):
+        return []
     players = load_players(root, columns=["nfl_position"])
-    header = set(read_header(COMBINE_TRACKING_RELATIVE_PATH, root))
-    columns = ["drill_name", "nfl_id", "draft_year", "attempt"]
+    columns = ["drill_name", "nfl_id", "event_id", "draft_year", "attempt"]
     if "drill_type" in header:
         columns.append("drill_type")
     drills = {}
@@ -136,7 +146,7 @@ def drill_catalog(data_root_directory=None):
         nfl_id = row.get("nfl_id")
         if nfl_id is not None:
             bucket["players"].add(nfl_id)
-            bucket["attempts"].add((nfl_id, row.get("draft_year"), row.get("attempt")))
+            bucket["attempts"].add((nfl_id, row.get("event_id"), row.get("draft_year"), row.get("attempt")))
             pos = (players.get(nfl_id, {}).get("nfl_position") or "").strip().upper()
             if pos:
                 bucket["groups"].add(_POSITION_TO_GROUP.get(pos, pos))
