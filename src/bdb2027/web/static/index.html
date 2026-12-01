@@ -111,7 +111,10 @@
             <p class="eyebrow">Player rows</p>
             <h3>Inspect the join</h3>
           </div>
-          <p id="table-note">Rows appear after a run.</p>
+          <div>
+            <p id="table-note">Rows appear after a run.</p>
+            <a id="export-csv" href="/api/experiment.csv" download hidden>Export CSV</a>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -131,6 +134,17 @@
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section class="table-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Experiment log</p>
+            <h3>Recent runs</h3>
+          </div>
+          <p>Click a run to reopen it.</p>
+        </div>
+        <div id="recent-runs" class="recent-runs">No logged runs yet.</div>
       </section>
     </section>
   </main>

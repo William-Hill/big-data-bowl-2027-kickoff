@@ -25,6 +25,8 @@ const elements = {
   rows: document.querySelector("#player-rows"),
   axisNote: document.querySelector("#axis-note"),
   tableNote: document.querySelector("#table-note"),
+  exportCsv: document.querySelector("#export-csv"),
+  recentRuns: document.querySelector("#recent-runs"),
 };
 
 function formatNumber(value, digits = 2) {
@@ -130,12 +132,50 @@ async function runExperiment() {
   try {
     const result = await fetchJson(`/api/experiment?${params}`);
     state.lastResult = result;
+    if (elements.exportCsv) {
+      elements.exportCsv.href = `/api/experiment.csv?${params}`;
+      elements.exportCsv.hidden = false;
+    }
     renderExperiment(result);
+    await refreshRecentRuns();
   } catch (error) {
     showError(error.message);
   } finally {
     setLoading(false);
   }
+}
+
+async function refreshRecentRuns() {
+  if (!elements.recentRuns) return;
+  try {
+    const data = await fetchJson("/api/experiments?limit=10");
+    renderRecentRuns(data.experiments || []);
+  } catch {
+    // Keep existing log display if unavailable.
+  }
+}
+
+function renderRecentRuns(entries) {
+  if (!entries.length) {
+    elements.recentRuns.textContent = "No logged runs yet.";
+    return;
+  }
+  elements.recentRuns.innerHTML = entries.map((entry, index) => {
+    const p = entry.parameters || {};
+    const label = `${p.drill} · ${p.feature} → ${p.outcome} (r=${formatCorrelation(entry.r)}, n=${entry.n})`;
+    return `<button type="button" class="recent-run-btn" data-run-index="${index}">${escapeHtml(label)}</button>`;
+  }).join("");
+  elements.recentRuns.querySelectorAll(".recent-run-btn").forEach((btn, index) => {
+    btn.addEventListener("click", () => {
+      const p = entries[index].parameters || {};
+      if (p.drill) elements.drill.value = p.drill;
+      if (p.feature) elements.feature.value = p.feature;
+      if (p.outcome) elements.outcome.value = p.outcome;
+      elements.draftYear.value = p.draft_year ?? "";
+      elements.season.value = p.season ?? "";
+      runExperiment();
+    });
+  });
 }
 
 function renderExperiment(result) {
