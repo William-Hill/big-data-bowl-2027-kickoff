@@ -18,6 +18,8 @@ const elements = {
   featureCi: document.querySelector("#feature-ci"),
   fortyR: document.querySelector("#forty-r"),
   fortyCi: document.querySelector("#forty-ci"),
+  partialR: document.querySelector("#partial-r"),
+  partialCi: document.querySelector("#partial-ci"),
   players: document.querySelector("#player-count"),
   plot: document.querySelector("#scatter-plot"),
   rows: document.querySelector("#player-rows"),
@@ -142,10 +144,13 @@ function renderExperiment(result) {
   elements.sample.textContent = `${report.players} players · ${report.feature.rows} pairs`;
   elements.featureR.textContent = formatCorrelation(report.feature.correlation);
   elements.featureN.textContent = report.feature.rows;
-  elements.featureCi.textContent = formatInterval(report.feature.interval_95);
+  elements.featureCi.textContent = `${formatInterval(report.feature.interval_95)} · n=${report.feature.rows}`;
   elements.fortyR.textContent = formatCorrelation(report.forty_baseline.correlation);
-  elements.fortyCi.textContent = `${formatInterval(report.forty_baseline.interval_95)} · ${report.forty_baseline.rows} rows`;
-  elements.players.textContent = report.players;
+  elements.fortyCi.textContent = `${formatInterval(report.forty_baseline.interval_95)} · n=${report.forty_baseline.rows}`;
+  const partial = report.feature_given_forty || {};
+  elements.partialR.textContent = formatCorrelation(partial.correlation);
+  elements.partialCi.textContent = `${formatInterval(partial.interval_95)} · n=${partial.rows ?? 0}`;
+  elements.players.textContent = `${report.players} joined players · exploratory`;
   elements.axisNote.textContent = `x: ${result.feature.label}; y: ${result.outcome.label}`;
   elements.tableNote.textContent = result.table_truncated ? `First ${result.rows.length} of ${result.row_count} rows.` : `${result.row_count} rows.`;
   renderPlot(result);

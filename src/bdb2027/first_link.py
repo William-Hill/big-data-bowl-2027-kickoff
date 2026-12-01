@@ -149,21 +149,45 @@ def write_joined_csv(rows, output_path):
     return output_path
 
 
-def fisher_z_interval(correlation, rows):
-    """Return a 95 percent Fisher-z interval for one Pearson correlation."""
-    if correlation is None or rows < 4 or abs(correlation) >= 1.0:
+def fisher_z_interval(correlation, rows, controls=0):
+    """Return a 95 percent Fisher-z interval for a Pearson or partial correlation."""
+    degrees = rows - 3 - controls
+    if correlation is None or degrees < 1 or abs(correlation) >= 1.0:
         return None
     z_score = math.atanh(correlation)
-    half_width = 1.96 / math.sqrt(rows - 3)
+    half_width = 1.96 / math.sqrt(degrees)
     return math.tanh(z_score - half_width), math.tanh(z_score + half_width)
+
+
+def partial_correlation(triples):
+    """Return (partial r of x and y controlling for z, row count) for complete triples."""
+    clean = [(float(x), float(y), float(z)) for x, y, z in triples if x is not None and y is not None and z is not None]
+    count = len(clean)
+    if count < 4:
+        return None, count
+    r_xy, _ = pearson_correlation([(x, y) for x, y, _ in clean])
+    r_xz, _ = pearson_correlation([(x, z) for x, _, z in clean])
+    r_yz, _ = pearson_correlation([(y, z) for _, y, z in clean])
+    if r_xy is None or r_xz is None or r_yz is None:
+        return None, count
+    denom_sq = (1.0 - r_xz ** 2) * (1.0 - r_yz ** 2)
+    if denom_sq <= 0.0:
+        return None, count
+    value = (r_xy - r_xz * r_yz) / math.sqrt(denom_sq)
+    return max(-1.0, min(1.0, value)), count
 
 
 def first_link_report(joined_rows, feature_name="mean_speed_gain_after_turn", outcome_name="mean_player_get_off"):
     """Return sample sizes and correlations for a movement feature and the forty-yard dash."""
     feature_pairs = [(row.get(feature_name), row.get(outcome_name)) for row in joined_rows]
     forty_pairs = [(None if row.get("forty") is None else -row["forty"], row.get(outcome_name)) for row in joined_rows]
+    partial_triples = [
+        (row.get(feature_name), row.get(outcome_name), None if row.get("forty") is None else -row["forty"])
+        for row in joined_rows
+    ]
     feature_correlation, feature_n = pearson_correlation(feature_pairs)
     forty_correlation, forty_n = pearson_correlation(forty_pairs)
+    partial_r, partial_n = partial_correlation(partial_triples)
     return {
         "feature_name": feature_name,
         "outcome_name": outcome_name,
@@ -177,6 +201,12 @@ def first_link_report(joined_rows, feature_name="mean_speed_gain_after_turn", ou
             "rows": forty_n,
             "interval_95": fisher_z_interval(forty_correlation, forty_n),
             "sign": "negated so faster is larger",
+        },
+        "feature_given_forty": {
+            "correlation": partial_r,
+            "rows": partial_n,
+            "interval_95": fisher_z_interval(partial_r, partial_n, controls=1),
+            "control": "forty",
         },
         "players": len(joined_rows),
         "warning": "Exploratory correlation only. Inspect position, role, opportunity count, and missing data.",
