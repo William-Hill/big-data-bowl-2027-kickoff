@@ -226,13 +226,18 @@ def build_synthetic_files(seed=DEFAULT_SEED):
     player_play_lines.append(
         f'{GAME_2023},{FIRST_PLAY},"KC",{VETERAN},"KC","MAN_COVERAGE","COVER_1_MAN",NA,NA,"C","N",2.10,NA\n'
     )
+    anchor_plays = {
+        (ROOKIE_A, GAME_2023): FIRST_PLAY,
+        (ROOKIE_B, GAME_2024): SECOND_PLAY,
+        (ROOKIE_C, GAME_2025): FIRST_PLAY,
+    }
     play_id_counter = 100
     for p in players:
         eligible_games = [g for g in GAMES if g[2] >= p["draft_year"]]
         for game_id, _, _, _, _, home, visitor in eligible_games:
             for rep in range(3):
                 play_id_counter += 1
-                pid = FIRST_PLAY if (p["nfl_id"] == ROOKIE_A and game_id == GAME_2023 and rep == 0) else str(play_id_counter)
+                pid = anchor_plays.get((p["nfl_id"], game_id), str(play_id_counter)) if rep == 0 else str(play_id_counter)
                 coverage = "MAN_COVERAGE" if (play_id_counter % 2 == 0) else "ZONE_COVERAGE"
                 cov_type = "COVER_1_MAN" if coverage == "MAN_COVERAGE" else "COVER_3_ZONE"
                 is_defense = p["group"] in ("DL", "DB")

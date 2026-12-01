@@ -6,7 +6,8 @@ from bdb2027.fixtures import (
     WR_GAUNTLET_DRILL,
     write_fixture_root,
 )
-from bdb2027.tables import load_combine_results, load_games, load_players
+from bdb2027.tables import iterate_player_play_rows, load_combine_results, load_games, load_players
+from bdb2027.tracking import iterate_game_tracking_rows
 from bdb2027.web.service import ExperimentService
 
 
@@ -50,3 +51,13 @@ def test_fixture_includes_2023_to_2025_games_and_nontrivial_effects(bdb2027_data
     assert wr["report"]["feature"]["rows"] >= 20
     assert wr["report"]["feature"]["correlation"] > 0.3
     assert wr["report"]["feature"]["interval_95"] is not None
+
+
+def test_fixture_player_play_ids_align_with_game_tracking_for_all_seasons(bdb2027_data_root):
+    game_plays = {
+        (row["game_id"], row["play_id"])
+        for row in iterate_player_play_rows(bdb2027_data_root, columns=["game_id", "play_id"])
+    }
+    for season in (2023, 2024, 2025):
+        frames = list(iterate_game_tracking_rows(season, bdb2027_data_root, game_plays=game_plays))
+        assert frames, f"Expected game tracking frames matching player_play for season {season}"
