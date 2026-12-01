@@ -10,24 +10,24 @@
   const HEADLINES = [
     [0, 3.2, ["Same forty.", "Same size."]],
     [3.2, 9.2, ["Two real receivers.", "Names withheld."]],
-    [9.2, 19.2, ["Same deep role.", "52% vs 37%."]],
-    [19.2, 24.4, ["Their QBs hit 36–37%", "to everyone else."]],
-    [24.4, 29.5, ["What did the", "Combine miss?"]],
+    [9.2, 19.2, ["Thrown deep as often.", "Caught 52% vs 37%."]],
+    [19.2, 24.4, ["Their QBs hit 36–37% deep", "to everyone else."]],
+    [24.4, 29.5, ["So what are", "we missing?"]],
   ];
   const CAPTIONS = [
-    [0.0, 3.1, "Same forty. Same size. Same broad jump."],
-    [3.2, 6.1, "Two real NFL receivers, names withheld."],
+    [0.0, 3.1, "These two ran the same forty at the same size."],
+    [3.2, 6.1, "Both are real NFL receivers, names withheld."],
     [6.2, 9.1, "On paper, the Combine can't tell them apart."],
     [9.2, 12.0, "Both get thrown deep about as often."],
-    [12.1, 15.4, "Player A caught 79 of 153 deep balls. 52 percent."],
-    [15.5, 19.1, "Player B caught 23 of 63. 37 percent."],
+    [12.1, 15.4, "Player A caught 79 of 153 deep balls, 52 percent."],
+    [15.5, 19.1, "Player B caught 23 of 63, 37 percent."],
     [19.2, 20.9, "Their quarterbacks hit about 36 percent"],
     [21.0, 22.6, "of deep throws to everyone else."],
     [22.7, 24.3, "B matches that. A beats it by 15 points."],
-    [24.4, 26.9, "Same measurables. Same quarterbacks."],
-    [27.0, 29.4, "What did the Combine miss?"],
-    [29.5, 32.5, "Big Data Bowl 2027 asks what the sensors can see."],
-    [32.6, 35.9, "Work on it with us. Register on Luma."],
+    [24.4, 27.2, "The Combine and the quarterbacks don't explain the gap."],
+    [27.3, 29.4, "So what are we missing?"],
+    [29.5, 32.5, "Big Data Bowl 2027 hands you the Combine sensor data."],
+    [32.6, 35.9, "Come work on it at our workshop. Register on Luma."],
   ];
 
   function fitText(ctx, value, x, y, maxWidth, options) {
@@ -155,7 +155,7 @@
     D.text(ctx, "BIG DATA BOWL 2027", 70, y + 40, { size: 40, weight: 800, color: D.COLORS.offense });
     D.text(ctx, "Workshop", 70, y + 150, { size: 120, weight: 900 });
     D.text(ctx, "RenderATL × Cognition", 70, y + 220, { size: 40, weight: 700, color: D.COLORS.muted });
-    ["Map the combine data", "Measure one movement", "Link it to Sundays, with n"].forEach((item, row) => {
+    ["Map the combine data", "Measure one sensor movement", "Test it against game stats, with n"].forEach((item, row) => {
       const a = D.progress(t, 30.1 + row * 0.25, 30.5 + row * 0.25);
       D.dot(ctx, 92, y + 323 + row * 82, { radius: 12, color: [D.COLORS.offense, D.COLORS.defense, D.COLORS.hero][row], alpha: a });
       D.text(ctx, item, 126, y + 338 + row * 82, { size: 46, weight: 800, alpha: a });

@@ -41,12 +41,12 @@ Built as `prototype/index.html?cut=feature`. Data: nflverse, CC BY 4.0. Players 
 
 | Time | On screen | Voiceover |
 |---|---|---|
-| 0.0-3.2 | "Same forty. Same size." A and B race to 4.5 | Same forty. Same size. Same broad jump. |
-| 3.2-9.2 | Measurables card: 40, height, weight, broad jump, vertical. Matched from 114 WRs | Two real NFL receivers, names withheld. On paper, the Combine can't tell them apart. |
-| 9.2-19.2 | Split screen: the same deep shot. A catches it, B's falls incomplete. Counters: 79 / 153 = 52%, 23 / 63 = 37% | Both get thrown deep about as often. Player A caught 79 of 153 deep balls. 52 percent. Player B caught 23 of 63. 37 percent. |
-| 19.2-24.4 | QB baseline bars: 37% vs 52%, 36% vs 37%. n, 95% ranges, EXPLORATORY | Their quarterbacks hit about 36 percent of deep throws to everyone else. B matches that. A beats it by 15 points. |
-| 24.4-29.5 | "4.5 = 4.5 · 52% ≠ 37%". 10 Hz sensor dots. Quote of the 2027 question | Same measurables. Same quarterbacks. What did the Combine miss? |
-| 29.5-36.0 | Workshop card, REGISTER ON LUMA, credits | Big Data Bowl 2027 asks what the sensors can see. Work on it with us. Register on Luma. |
+| 0.0-3.2 | "Same forty. Same size." A and B race to 4.5 | These two ran the same forty at the same size. |
+| 3.2-9.2 | Measurables card: 40, height, weight, broad jump, vertical. Matched from 114 WRs | Both are real NFL receivers, names withheld. On paper, the Combine can't tell them apart. |
+| 9.2-19.2 | "Thrown deep as often. Caught 52% vs 37%." Split screen: the same deep shot. A catches it, B's falls incomplete. Counters: 79 / 153, 23 / 63 | Both get thrown deep about as often. Player A caught 79 of 153 deep balls, 52 percent. Player B caught 23 of 63, 37 percent. |
+| 19.2-24.4 | "Their QBs hit 36–37% deep to everyone else." QB baseline bars. n, 95% ranges, EXPLORATORY | Their quarterbacks hit about 36 percent of deep throws to everyone else. B matches that. A beats it by 15 points. |
+| 24.4-29.5 | "So what are we missing?" · "4.5 = 4.5 · 52% ≠ 37%". 10 Hz sensor dots. Quote of the 2027 question | The Combine and the quarterbacks don't explain the gap. So what are we missing? |
+| 29.5-36.0 | Workshop card: map the combine data, measure one sensor movement, test it against game stats with n. REGISTER ON LUMA, credits | Big Data Bowl 2027 hands you the Combine sensor data. Come work on it at our workshop. Register on Luma. |
 
 A 15-20 second version keeps 0-3, the split screen from 12-18, the QB bars, and the CTA.
 
