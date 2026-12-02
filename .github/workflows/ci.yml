@@ -32,6 +32,12 @@ jobs:
       - name: Run linter
         run: python -m ruff check src tests scripts
 
+      - name: Execute starter notebook on synthetic fixture
+        env:
+          BDB2027_DATA_ROOT: data/fixture
+          MPLBACKEND: Agg
+        run: python -m pytest tests/test_notebook.py
+
       - name: Run web smoke test
         env:
           BDB2027_DATA_ROOT: data/fixture
