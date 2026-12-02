@@ -31,7 +31,7 @@ def test_service_logs_experiments_and_exports_csv(bdb2027_data_root, tmp_path):
 
     csv_text = service.export_csv(drill_name="PASS_RUSH_DRILL", feature_name="mean_top_speed", outcome_name="mean_player_get_off")
     parsed = list(csv.DictReader(io.StringIO(csv_text)))
-    assert len(parsed) == 4
+    assert len(parsed) == 18
     assert "mean_top_speed" in parsed[0]
     assert "mean_player_get_off" in parsed[0]
     # Exporting does not add an extra log entry.
@@ -53,7 +53,7 @@ def test_api_serves_experiment_log_and_csv_export(bdb2027_data_root, tmp_path):
     assert csv_resp.status_code == 200
     assert "text/csv" in csv_resp.headers["content-type"]
     rows = list(csv.DictReader(io.StringIO(csv_resp.text)))
-    assert len(rows) == 4
+    assert len(rows) == 18
 
 
 def test_service_degrades_gracefully_without_git_executable(bdb2027_data_root, tmp_path, monkeypatch):
@@ -66,7 +66,7 @@ def test_service_degrades_gracefully_without_git_executable(bdb2027_data_root, t
     log_path = tmp_path / "experiments.jsonl"
     service = ExperimentService(bdb2027_data_root, log_path=log_path)
     result = service.run(drill_name="PASS_RUSH_DRILL")
-    assert result["row_count"] == 4
+    assert result["row_count"] == 18
     recent = service.recent_experiments(limit=5)
     assert len(recent) == 1
     assert recent[0]["git_sha"] == "unknown"
@@ -80,8 +80,8 @@ def test_export_csv_includes_all_rows_beyond_max_table_rows(bdb2027_data_root, t
     result = service.run(drill_name="PASS_RUSH_DRILL")
     assert result["table_truncated"] is True
     assert len(result["rows"]) == 2
-    assert result["row_count"] == 4
+    assert result["row_count"] == 18
 
     csv_text = service.export_csv(drill_name="PASS_RUSH_DRILL")
     parsed = list(csv.DictReader(io.StringIO(csv_text)))
-    assert len(parsed) == 4
+    assert len(parsed) == 18
