@@ -60,7 +60,7 @@
     <section class="results-panel" aria-label="Experiment results">
       <header class="results-header">
         <div>
-          <p class="eyebrow">First-link analysis</p>
+          <p class="eyebrow">Exploratory first-link analysis</p>
           <h2 id="experiment-title">Prepare the bench</h2>
         </div>
         <span class="sample-pill" id="sample-pill">No rows</span>
@@ -72,25 +72,25 @@
       </div>
 
       <section class="metric-grid" id="metric-grid">
-        <article class="metric-card wide">
-          <span>Feature correlation</span>
+        <article class="metric-card">
+          <span>Feature r (raw, exploratory)</span>
           <strong id="feature-r">—</strong>
           <small id="feature-ci">Run an experiment</small>
         </article>
         <article class="metric-card">
-          <span>Feature rows</span>
-          <strong id="feature-n">—</strong>
-          <small>Numeric pairs</small>
-        </article>
-        <article class="metric-card">
-          <span>Forty baseline</span>
+          <span>Forty baseline r</span>
           <strong id="forty-r">—</strong>
           <small id="forty-ci">Stopwatch comparison</small>
         </article>
         <article class="metric-card">
-          <span>Players</span>
-          <strong id="player-count">—</strong>
-          <small>Joined rows</small>
+          <span>Partial r beyond 40</span>
+          <strong id="partial-r">—</strong>
+          <small id="partial-ci">Controlling for forty</small>
+        </article>
+        <article class="metric-card">
+          <span>Sample size (n)</span>
+          <strong id="feature-n">—</strong>
+          <small id="player-count">Joined players</small>
         </article>
       </section>
 

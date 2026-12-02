@@ -55,6 +55,13 @@ The `render.yaml` file describes a Docker web service. Connect the repo in Rende
 
 The default deployment uses fixture data. Attach a private disk or a data service for licensed competition data. Do not put the CSV files in the image.
 
+## Reading partial correlation beyond the 40
+
+`first_link_report` includes `feature_given_forty`: the exploratory partial correlation between the movement feature and the playing outcome after linearly controlling for the 40-yard dash (`forty`), along with its 95% Fisher-z confidence interval and complete-case sample size `n`.
+
+- **Football caveat:** Controlling for the 40-yard dash removes linear straight-line speed, not role, alignment, scheme, or coaching. A non-zero partial `r` can still reflect which positions or archetypes run a drill or earn snaps.
+- **Data caveat:** Partial correlation uses only players with non-missing feature, outcome, and 40-yard dash values (`n` can shrink compared with raw `r`, and players who skip the 40 are excluded). With small `n`, the 95% interval is wide and estimates are unstable.
+
 ## Teaching use
 
 Use this sequence in the workshop:
