@@ -11,10 +11,10 @@ def test_inspect_competition_files_finds_nine_fixture_files(bdb2027_data_root):
 
 def test_small_table_join_report_counts_fixture_keys(bdb2027_data_root):
     report = small_table_join_report(bdb2027_data_root)
-    assert report["players_rows"] == 5
-    assert report["combine_results_rows"] == 5
-    assert report["players_in_combine_results"] == 5
-    assert report["seasons"] == ["2023", "2024"]
+    assert report["players_rows"] == 60
+    assert report["combine_results_rows"] == 60
+    assert report["players_in_combine_results"] == 60
+    assert report["seasons"] == ["2023", "2024", "2025"]
 
 
 def test_write_data_map_writes_markdown(bdb2027_data_root, tmp_path):
