@@ -77,10 +77,10 @@ def test_loaders_fall_back_to_csv_when_pyarrow_unavailable(bdb2027_data_root, mo
 def test_stale_cache_falls_back_to_updated_csv(bdb2027_data_root):
     cache.build_cache(bdb2027_data_root)
     players_csv = bdb2027_data_root / files.PLAYERS_RELATIVE_PATH
-    updated = players_csv.read_text(encoding="utf-8").replace("Rookie A", "Updated Rookie A")
+    updated = players_csv.read_text(encoding="utf-8").replace("Test Player 001", "Test Updated Player 001")
     players_csv.write_text(updated, encoding="utf-8")
     players = tables.load_players(bdb2027_data_root)
-    assert players[ROOKIE_A]["display_name"] == "Test Updated Rookie A"
+    assert players[ROOKIE_A]["display_name"] == "Test Updated Player 001"
 
 
 def test_cache_preserves_raw_na_filter_and_empty_projection(bdb2027_data_root):
