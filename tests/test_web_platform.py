@@ -82,5 +82,27 @@ def test_api_serves_the_static_shell(bdb2027_data_root):
 
     assert response.status_code == 200
     assert "Big Data Bowl" in response.text
+    assert 'id="position-group"' in response.text
+    assert 'id="copy-link"' in response.text
     assert (static_directory() / "app.js").is_file()
     assert (static_directory() / "styles.css").is_file()
+
+
+def test_linked_selection_uses_api_nfl_id_and_position_group_url_sync(bdb2027_data_root):
+    client = TestClient(create_app(str(bdb2027_data_root)))
+    result = client.get(
+        "/api/experiment",
+        params={"drill": "PASS_RUSH_DRILL", "outcome": "mean_player_get_off", "position_group": "DL"},
+    )
+    assert result.status_code == 200
+    rows = result.json()["rows"]
+    assert len(rows) == 12
+    nfl_ids = [row["nfl_id"] for row in rows]
+    assert all(nfl_id is not None for nfl_id in nfl_ids)
+    assert len(set(nfl_ids)) == len(nfl_ids)
+
+    app_js = (static_directory() / "app.js").read_text(encoding="utf-8")
+    assert "row.gsis_id" not in app_js
+    assert app_js.count('data-player-id="${escapeHtml(row.nfl_id)}"') == 2
+    assert 'params.get("position_group")' in app_js
+    assert 'params.set("position_group"' in app_js
