@@ -10,6 +10,7 @@ from pathlib import Path
 
 from bdb2027.drill_phases import attempt_summaries, player_feature_summary
 from bdb2027.features import feature_required_columns
+from bdb2027.outcomes import outcome_registry, outcome_required_columns
 from bdb2027.tables import iterate_player_play_rows, load_games
 from bdb2027.tracking import iterate_combine_tracking_rows
 
@@ -52,14 +53,18 @@ def regular_season_game_ids(data_root_directory=None, seasons=None):
 def summarize_player_play(data_root_directory=None, seasons=None):
     """Return opportunity-normalized player_play outcomes keyed by nfl_id.
 
-    The starter supports two performance outcomes: mean get-off for pass rushers and mean separation for route
-    runners. Coverage counts remain as context. Rows from non-regular-season games and penalty-nullified plays are
-    excluded.
+    Evaluates every outcome registered in `bdb2027.outcomes` and reports its
+    opportunity count alongside the mean. Rows from non-regular-season games and
+    penalty-nullified plays are excluded.
     """
     columns = [
         "game_id", "play_id", "nfl_id", "team_abbr", "possession_team", "pass_result",
         "play_nullified_by_penalty", "team_coverage_man_zone", "separation_at_pass_forward", "player_get_off",
     ]
+    for extra in outcome_required_columns():
+        if extra not in columns:
+            columns.append(extra)
+    registry = outcome_registry()
     regular_games = regular_season_game_ids(data_root_directory, seasons)
     summaries = defaultdict(lambda: defaultdict(float))
     rows = iterate_player_play_rows(data_root_directory, columns=columns, game_ids=regular_games)
@@ -76,31 +81,31 @@ def summarize_player_play(data_root_directory=None, seasons=None):
         if row.get("team_coverage_man_zone") == "MAN_COVERAGE":
             outcome["man_coverage_rows"] += 1
 
-        defense_pass = row.get("team_abbr") != row.get("possession_team") and row.get("pass_result") is not None
-        get_off = float_or_none(row.get("player_get_off"))
-        if defense_pass and get_off is not None:
-            outcome["pass_rush_rows"] += 1
-            outcome["player_get_off_sum"] += get_off
-
-        separation = float_or_none(row.get("separation_at_pass_forward"))
-        offense_route = row.get("team_abbr") == row.get("possession_team")
-        if offense_route and separation is not None:
-            outcome["route_rows"] += 1
-            outcome["separation_sum"] += separation
+        counted_columns = set()
+        for outcome_id, spec in registry.items():
+            value = spec["extract"](row)
+            if value is not None:
+                outcome[f"{outcome_id}__count"] += 1
+                outcome[f"{outcome_id}__sum"] += value
+                count_col = spec["count_column"]
+                if count_col not in counted_columns:
+                    outcome[count_col] += 1
+                    counted_columns.add(count_col)
 
     result = {}
     for nfl_id, outcome in summaries.items():
-        row = dict(outcome)
-        rush_rows = int(row.pop("pass_rush_rows", 0))
-        get_off_sum = row.pop("player_get_off_sum", 0.0)
-        route_rows = int(row.pop("route_rows", 0))
-        separation_sum = row.pop("separation_sum", 0.0)
-        for count_name in ("player_play_rows", "pass_play_rows", "zone_coverage_rows", "man_coverage_rows"):
-            row[count_name] = int(row.get(count_name, 0))
-        row["pass_rush_rows"] = rush_rows
-        row["mean_player_get_off"] = None if rush_rows == 0 else get_off_sum / rush_rows
-        row["route_rows"] = route_rows
-        row["mean_separation_at_pass_forward"] = None if route_rows == 0 else separation_sum / route_rows
+        row = {
+            "player_play_rows": int(outcome.get("player_play_rows", 0)),
+            "pass_play_rows": int(outcome.get("pass_play_rows", 0)),
+            "zone_coverage_rows": int(outcome.get("zone_coverage_rows", 0)),
+            "man_coverage_rows": int(outcome.get("man_coverage_rows", 0)),
+        }
+        for outcome_id, spec in registry.items():
+            count_col = spec["count_column"]
+            outcome_count = int(outcome.get(f"{outcome_id}__count", 0))
+            total = outcome.get(f"{outcome_id}__sum", 0.0)
+            row[count_col] = int(outcome.get(count_col, 0))
+            row[outcome_id] = None if outcome_count == 0 else total / outcome_count
         result[nfl_id] = row
     return result
 
@@ -116,24 +121,26 @@ def drill_feature_rows(drill_name, data_root_directory=None, draft_years=None):
 
 
 def join_feature_rows(feature_rows, outcome_rows, combine_rows):
-    """Join player features, simple outcomes, and stopwatch measurements by nfl_id."""
+    """Join player features, registered outcomes, and stopwatch measurements by nfl_id."""
+    registry = outcome_registry()
     joined = []
     for feature in feature_rows:
         nfl_id = feature["nfl_id"]
         outcomes = outcome_rows.get(nfl_id, {})
         combine = combine_rows.get(nfl_id, {})
-        joined.append({
+        entry = {
             **feature,
             "forty": None if combine.get("forty") is None else float(combine["forty"]),
             "player_play_rows": outcomes.get("player_play_rows", 0),
             "pass_play_rows": outcomes.get("pass_play_rows", 0),
             "zone_coverage_rows": outcomes.get("zone_coverage_rows", 0),
             "man_coverage_rows": outcomes.get("man_coverage_rows", 0),
-            "pass_rush_rows": outcomes.get("pass_rush_rows", 0),
-            "mean_player_get_off": outcomes.get("mean_player_get_off"),
-            "route_rows": outcomes.get("route_rows", 0),
-            "mean_separation_at_pass_forward": outcomes.get("mean_separation_at_pass_forward"),
-        })
+        }
+        for outcome_id, spec in registry.items():
+            count_col = spec["count_column"]
+            entry[count_col] = outcomes.get(count_col, 0)
+            entry[outcome_id] = outcomes.get(outcome_id)
+        joined.append(entry)
     return joined
 
 

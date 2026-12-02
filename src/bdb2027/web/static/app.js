@@ -4,6 +4,7 @@ const elements = {
   form: document.querySelector("#experiment-form"),
   drill: document.querySelector("#drill"),
   feature: document.querySelector("#feature"),
+  positionGroup: document.querySelector("#position-group"),
   outcome: document.querySelector("#outcome"),
   draftYear: document.querySelector("#draft-year"),
   season: document.querySelector("#season"),
@@ -101,10 +102,25 @@ function renderStatus(status) {
   elements.status.classList.toggle("warning", !status.ready);
 }
 
+function renderOutcomeOptions(outcomes, positionGroup) {
+  const compatible = positionGroup
+    ? outcomes.filter(outcome => outcome.position_groups.includes(positionGroup))
+    : outcomes;
+  const previous = elements.outcome.value;
+  elements.outcome.innerHTML = "";
+  addOptions(elements.outcome, compatible, outcome => outcome.label);
+  if (compatible.some(outcome => outcome.id === previous)) {
+    elements.outcome.value = previous;
+  } else if (compatible.length) {
+    elements.outcome.value = compatible[0].id;
+  }
+}
+
 function renderOptions(options) {
   addOptions(elements.drill, options.drills, drill => drill);
   addOptions(elements.feature, options.features, feature => feature.label);
-  addOptions(elements.outcome, options.outcomes, outcome => outcome.label);
+  addOptions(elements.positionGroup, options.position_groups || [], group => group);
+  renderOutcomeOptions(options.outcomes, "");
   addOptions(elements.draftYear, options.draft_years, year => year);
   addOptions(elements.season, options.seasons, season => season);
   elements.drill.value = options.drills.includes(options.default_drill) ? options.default_drill : options.drills[0];
@@ -113,7 +129,7 @@ function renderOptions(options) {
 }
 
 function setControlsEnabled(enabled) {
-  for (const control of [elements.drill, elements.feature, elements.outcome, elements.draftYear, elements.season]) {
+  for (const control of [elements.drill, elements.feature, elements.positionGroup, elements.outcome, elements.draftYear, elements.season]) {
     control.disabled = !enabled;
   }
   elements.button.disabled = !enabled;
@@ -129,6 +145,7 @@ async function runExperiment() {
   });
   if (elements.draftYear.value) params.set("draft_year", elements.draftYear.value);
   if (elements.season.value) params.set("season", elements.season.value);
+  if (elements.positionGroup.value) params.set("position_group", elements.positionGroup.value);
   try {
     const result = await fetchJson(`/api/experiment?${params}`);
     state.lastResult = result;
@@ -262,7 +279,7 @@ function renderRows(result) {
       <td><strong>${escapeHtml(row.display_name)}</strong><br><small>${escapeHtml(row.college || "")}</small></td>
       <td>${escapeHtml(row.position || "—")}</td>
       <td class="numeric">${formatNumber(row[feature])}</td>
-      <td class="numeric">${formatNumber(row[outcome])}</td>
+      <td class="numeric">${formatNumber(row[outcome])} <small>(${row.opportunity_count ?? 0})</small></td>
       <td class="numeric">${formatNumber(row.forty)}</td>
       <td class="numeric">${row.valid_attempts}</td>
       <td class="numeric">${row.player_play_rows}</td>
@@ -274,6 +291,10 @@ function escapeHtml(value) {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
   })[character]);
 }
+
+elements.positionGroup.addEventListener("change", () => {
+  if (state.options) renderOutcomeOptions(state.options.outcomes, elements.positionGroup.value);
+});
 
 elements.form.addEventListener("submit", event => {
   event.preventDefault();
