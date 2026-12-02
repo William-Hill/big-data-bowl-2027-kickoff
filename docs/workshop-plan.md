@@ -12,7 +12,7 @@ In 2.5 hours, each attendee joins the competition, maps the data, measures one d
 |---|---|---|
 | 0:00 | Competition overview | Shared rules and deadline |
 | 0:10 | Rules and winning writeup traits | Constraint list |
-| 0:20 | Lab 1: setup and data map | `docs/data-map.md` |
+| 0:20 | Lab 1: setup and data map (`make quickstart`, `make bench`, `make data`) | `docs/data-map.md` |
 | 0:45 | Lab 2: drill phases | One checked drill feature |
 | 1:15 | Lab 3: first link | `outputs/first-link.csv` |
 | 1:45 | Lab 4: notebook outline | Notebook skeleton and writeup plan |

@@ -25,6 +25,18 @@ The competition data is not in this repo. The license is CC BY-NC 4.0. Each atte
 4. Install Python 3.12 or newer.
 5. Clone this repo.
 
+## Quickstart
+
+From a fresh clone, run:
+
+```sh
+git clone https://github.com/William-Hill/big-data-bowl-2027-kickoff.git
+cd big-data-bowl-2027-kickoff
+make quickstart && make bench
+```
+
+Open `http://localhost:8000` to explore the Experiment Bench on synthetic fixture data. Once your Kaggle credentials are in `.env`, run `make data` to download and verify the competition files.
+
 ## Setup
 
 Clone:
