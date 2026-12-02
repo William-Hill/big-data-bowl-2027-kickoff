@@ -1,5 +1,7 @@
 # Big Data Bowl 2027 kickoff starter
 
+[![CI](https://github.com/William-Hill/big-data-bowl-2027-kickoff/actions/workflows/ci.yml/badge.svg)](https://github.com/William-Hill/big-data-bowl-2027-kickoff/actions/workflows/ci.yml)
+
 A clone-ready starter for the RenderATL × Cognition workshop. The repo helps each attendee inspect the competition data, measure one Combine drill, build one exploratory link, and start a public notebook.
 
 The competition data is not in this repo. The license is CC BY-NC 4.0. Each attendee must accept the Kaggle rules and download the data.
