@@ -96,7 +96,7 @@ def test_linked_selection_uses_api_nfl_id_and_position_group_url_sync(bdb2027_da
     )
     assert result.status_code == 200
     rows = result.json()["rows"]
-    assert len(rows) == 4
+    assert len(rows) == 12
     nfl_ids = [row["nfl_id"] for row in rows]
     assert all(nfl_id is not None for nfl_id in nfl_ids)
     assert len(set(nfl_ids)) == len(nfl_ids)
