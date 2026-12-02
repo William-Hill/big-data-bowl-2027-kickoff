@@ -7,6 +7,8 @@ import math
 from collections import defaultdict
 from datetime import datetime
 
+from bdb2027.features import compute_attempt_features, feature_registry, register_feature
+
 FULL_TURN_DEGREES = 360.0
 HALF_TURN_DEGREES = 180.0
 DEFAULT_MOVING_SPEED_MINIMUM = 1.0
@@ -157,12 +159,15 @@ def attempt_summaries(rows):
     """Return one summary row for each Combine attempt in streamed tracking rows."""
     summaries = []
     for (nfl_id, event_id, drill_name, attempt), frames in sorted(group_attempt_frames(rows).items()):
+        summary = phase_summary(frames)
+        feature_values = compute_attempt_features(frames, summary)
         summaries.append({
             "nfl_id": nfl_id,
             "event_id": event_id,
             "drill_name": drill_name,
             "attempt": attempt,
-            **phase_summary(frames),
+            **summary,
+            **feature_values,
         })
     return summaries
 
@@ -178,20 +183,48 @@ def player_feature_summary(attempt_rows):
     grouped = defaultdict(list)
     for row in attempt_rows:
         grouped[row["nfl_id"]].append(row)
+    registry = feature_registry()
     features = []
     for nfl_id, rows in sorted(grouped.items()):
         valid = [row for row in rows if row.get("valid")]
-        features.append({
+        entry = {
             "nfl_id": nfl_id,
             "attempts": len(rows),
             "valid_attempts": len(valid),
-            "mean_top_speed": mean_or_none(row["top_speed"] for row in valid),
-            "mean_speed_at_turn": mean_or_none(row["speed_at_turn"] for row in valid),
-            "mean_speed_gain_after_turn": mean_or_none(row["speed_gain_after_turn"] for row in valid),
-        })
+        }
+        for feature_id, spec in registry.items():
+            values = [
+                row[feature_id] if feature_id in row else spec["compute"]([], row)
+                for row in valid
+            ]
+            entry[feature_id] = mean_or_none(value for value in values if value is not None)
+        features.append(entry)
     return features
 
 
 def finite_or_none(value):
     """Return None when a value is missing, NaN, or infinite."""
     return None if value is None or not math.isfinite(value) else value
+
+
+register_feature(
+    "mean_speed_gain_after_turn",
+    label="Speed gain after turn",
+    unit="yards per second",
+    description="Top speed in the second after the sharpest turn minus speed at the turn.",
+    compute=lambda frames, summary: summary.get("speed_gain_after_turn"),
+)
+register_feature(
+    "mean_speed_at_turn",
+    label="Speed at turn",
+    unit="yards per second",
+    description="Speed at the sharpest detected turn.",
+    compute=lambda frames, summary: summary.get("speed_at_turn"),
+)
+register_feature(
+    "mean_top_speed",
+    label="Top speed",
+    unit="yards per second",
+    description="Mean top speed across valid drill attempts.",
+    compute=lambda frames, summary: summary.get("top_speed"),
+)
