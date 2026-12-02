@@ -73,6 +73,7 @@ The fixture files are fictional. They copy the file layout, not the real measure
 ```sh
 .venv/bin/python scripts/write_fixture_data.py --data-root data/fixture
 .venv/bin/python scripts/check_data.py --data-root data/fixture --joins
+.venv/bin/python scripts/doctor.py --data-root data/fixture
 .venv/bin/python -m pytest
 ```
 
