@@ -3,6 +3,11 @@
 The service is the deep module. The FastAPI adapter only translates HTTP into
 these method calls. Tests can exercise this module without a browser or server.
 """
+import csv
+import io
+import json
+import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
 from bdb2027.config import data_root as configured_data_root
@@ -27,6 +32,7 @@ OUTCOME_OPTIONS = {
 }
 
 DEFAULT_DRILL = "PASS_RUSH_DRILL"
+DEFAULT_LOG_PATH = Path("outputs/experiments.jsonl")
 SEASONS = (2023, 2024, 2025)
 MAX_TABLE_ROWS = 200
 
@@ -42,10 +48,13 @@ class ExperimentDataMissing(ExperimentError):
 class ExperimentService:
     """Run cached first-link experiments against one Big Data Bowl data root."""
 
-    def __init__(self, data_root_directory=None):
+    def __init__(self, data_root_directory=None, log_path=None):
         self.data_root = Path(configured_data_root(data_root_directory))
+        self.log_path = DEFAULT_LOG_PATH if log_path is None else Path(log_path)
         self._drill_names = None
         self._experiment_cache = {}
+        self._full_rows_cache = {}
+        self._git_sha_cache = None
 
     def status(self):
         """Return data availability without scanning the large tracking files."""
@@ -78,7 +87,7 @@ class ExperimentService:
         }
 
     def run(self, drill_name=DEFAULT_DRILL, feature_name="mean_speed_gain_after_turn", outcome_name="mean_player_get_off",
-            draft_year=None, season=None):
+            draft_year=None, season=None, *, record_log=True):
         """Run one experiment and return report metadata plus joined player rows."""
         self._require_ready()
         if get_feature(feature_name) is None:
@@ -97,7 +106,85 @@ class ExperimentService:
         key = (drill_name, feature_name, outcome_name, draft_year, season)
         if key not in self._experiment_cache:
             self._experiment_cache[key] = self._run_uncached(*key)
-        return self._experiment_cache[key]
+        result = self._experiment_cache[key]
+        if record_log:
+            self._append_log(result)
+        return result
+
+    def recent_experiments(self, limit=50):
+        """Return recent logged experiment runs, newest first."""
+        if not self.log_path.is_file():
+            return []
+        entries = []
+        for line in self.log_path.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped:
+                continue
+            try:
+                entries.append(json.loads(stripped))
+            except json.JSONDecodeError:
+                continue
+        entries.reverse()
+        return entries[:limit]
+
+    def export_csv(self, drill_name=DEFAULT_DRILL, feature_name="mean_speed_gain_after_turn",
+                   outcome_name="mean_player_get_off", draft_year=None, season=None):
+        """Return all joined player rows of one experiment as CSV text (not capped to display rows)."""
+        result = self.run(drill_name, feature_name, outcome_name, draft_year, season, record_log=False)
+        key = (
+            result["drill"],
+            result["feature"]["id"],
+            result["outcome"]["id"],
+            result["filters"]["draft_year"],
+            result["filters"]["season"],
+        )
+        rows = self._full_rows_cache.get(key, result["rows"])
+        buffer = io.StringIO()
+        fieldnames = list(rows[0].keys()) if rows else []
+        writer = csv.DictWriter(buffer, fieldnames=fieldnames)
+        if fieldnames:
+            writer.writeheader()
+            writer.writerows(rows)
+        return buffer.getvalue()
+
+    def _append_log(self, result):
+        """Append one JSONL record for an experiment run."""
+        report = result["report"]
+        entry = {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "git_sha": self._git_sha(),
+            "data_mode": self.status()["mode"],
+            "parameters": {
+                "drill": result["drill"],
+                "feature": result["feature"]["id"],
+                "outcome": result["outcome"]["id"],
+                "draft_year": result["filters"]["draft_year"],
+                "season": result["filters"]["season"],
+            },
+            "n": report["feature"]["rows"],
+            "players": report["players"],
+            "r": report["feature"]["correlation"],
+            "interval_95": report["feature"]["interval_95"],
+            "forty_baseline": report["forty_baseline"],
+        }
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.log_path.open("a", encoding="utf-8") as log_file:
+            log_file.write(json.dumps(entry, sort_keys=True) + "\n")
+
+    def _git_sha(self):
+        if self._git_sha_cache is None:
+            try:
+                completed = subprocess.run(
+                    ["git", "rev-parse", "--short", "HEAD"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            except OSError:
+                self._git_sha_cache = "unknown"
+            else:
+                self._git_sha_cache = completed.stdout.strip() if completed.returncode == 0 and completed.stdout.strip() else "unknown"
+        return self._git_sha_cache
 
     def _run_uncached(self, drill_name, feature_name, outcome_name, draft_year, season):
         draft_years = None if draft_year is None else {draft_year}
@@ -123,6 +210,8 @@ class ExperimentService:
             })
         descending = outcome_name == "mean_separation_at_pass_forward"
         rows.sort(key=lambda row: (row.get(outcome_name) is None, row.get(outcome_name) or 0), reverse=descending)
+        key = (drill_name, feature_name, outcome_name, draft_year, season)
+        self._full_rows_cache[key] = rows
         report = first_link_report(joined, feature_name, outcome_name)
         return {
             "report": report,

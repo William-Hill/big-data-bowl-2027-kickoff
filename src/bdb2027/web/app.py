@@ -3,7 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from bdb2027.web.service import DEFAULT_DRILL, ExperimentDataMissing, ExperimentError, ExperimentService
@@ -15,15 +15,15 @@ def static_directory():
 
 
 @lru_cache(maxsize=4)
-def service_for(data_root=None):
+def service_for(data_root=None, log_path=None):
     """Return a cached service for one data root."""
-    return ExperimentService(data_root)
+    return ExperimentService(data_root, log_path=log_path)
 
 
-def create_app(data_root=None):
+def create_app(data_root=None, log_path=None):
     """Create the web application."""
     app = FastAPI(title="Big Data Bowl 2027 Experiment Bench")
-    service = service_for(data_root)
+    service = service_for(data_root, log_path)
 
     @app.exception_handler(ExperimentDataMissing)
     async def missing_data_handler(_request: Request, error: ExperimentDataMissing):
@@ -50,6 +50,26 @@ def create_app(data_root=None):
         season: int | None = Query(default=None),
     ):
         return service.run(drill, feature, outcome, draft_year, season)
+
+    @app.get("/api/experiments")
+    def experiments(limit: int = Query(default=50, ge=1, le=200)):
+        return {"experiments": service.recent_experiments(limit=limit)}
+
+    @app.get("/api/experiment.csv")
+    def experiment_csv(
+        drill: str = DEFAULT_DRILL,
+        feature: str = "mean_speed_gain_after_turn",
+        outcome: str = "mean_player_get_off",
+        draft_year: int | None = Query(default=None),
+        season: int | None = Query(default=None),
+    ):
+        csv_text = service.export_csv(drill, feature, outcome, draft_year, season)
+        filename = f"{drill.lower()}-{feature}-{outcome}.csv"
+        return Response(
+            content=csv_text,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
 
     app.mount("/", StaticFiles(directory=static_directory(), html=True), name="web")
     return app
