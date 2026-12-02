@@ -144,3 +144,12 @@ def test_doctor_script_exit_codes(tmp_path, capsys, monkeypatch):
 
     empty_root = tmp_path / "empty"
     assert script.main(["--data-root", str(empty_root)]) == 1
+
+
+def test_detect_mode_resolves_relative_fixture_path(tmp_path, monkeypatch):
+    from bdb2027.doctor import detect_mode
+
+    fixture_dir = tmp_path / "fixture"
+    fixture_dir.mkdir()
+    monkeypatch.chdir(fixture_dir)
+    assert detect_mode(".") == "fixture"

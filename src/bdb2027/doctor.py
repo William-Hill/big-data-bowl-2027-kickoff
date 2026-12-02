@@ -15,7 +15,7 @@ MINIMUM_FREE_GIB = 2.5
 GIB_BYTES = 1024 ** 3
 
 EXTRA_MODULES = {
-    "dev": ("pytest", "ruff"),
+    "dev": ("httpx2", "pytest", "ruff"),
     "data": ("kaggle",),
     "analysis": ("pandas", "matplotlib"),
     "web": ("fastapi", "uvicorn"),
@@ -28,7 +28,7 @@ KAGGLE_KEY_VARIABLE = "KAGGLE_KEY"
 
 def detect_mode(root):
     """Return 'fixture' when pointing at a fixture root, otherwise 'real'."""
-    path = Path(root)
+    path = Path(root).resolve()
     return "fixture" if "fixture" in path.parts else "real"
 
 
@@ -116,10 +116,16 @@ def _safe_inspect_competition_files(root):
             row["unreadable"] = False
         except (StopIteration, OSError, UnicodeDecodeError):
             path = Path(root) / relative_path
+            try:
+                exists = path.is_file()
+                size_bytes = path.stat().st_size if exists else None
+            except OSError:
+                exists = False
+                size_bytes = None
             row = {
                 "relative_path": relative_path,
-                "exists": path.is_file(),
-                "size_bytes": path.stat().st_size if path.is_file() else None,
+                "exists": exists,
+                "size_bytes": size_bytes,
                 "columns": [],
                 "missing_columns": sorted(REQUIRED_COLUMNS.get(relative_path, set())),
                 "unreadable": True,
