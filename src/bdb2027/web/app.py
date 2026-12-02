@@ -63,8 +63,9 @@ def create_app(data_root=None, log_path=None):
         outcome: str = "mean_player_get_off",
         draft_year: int | None = Query(default=None),
         season: int | None = Query(default=None),
+        position_group: str | None = Query(default=None),
     ):
-        csv_text = service.export_csv(drill, feature, outcome, draft_year, season)
+        csv_text = service.export_csv(drill, feature, outcome, draft_year, season, position_group=position_group)
         filename = f"{drill.lower()}-{feature}-{outcome}.csv"
         return Response(
             content=csv_text,
