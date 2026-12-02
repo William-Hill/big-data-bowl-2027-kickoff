@@ -8,6 +8,7 @@ __pycache__/
 .DS_Store
 data/raw/
 data/fixture/
+data/cache/
 outputs/
 docs/data-map.md
 *.egg-info/
