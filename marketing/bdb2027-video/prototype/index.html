@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Big Data Bowl 2027 workshop · 9:16 motion prototype (synthetic data)</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #02070d; }
+    body { display: grid; place-items: center; }
+    canvas { width: min(100vw, calc(100vh * 9 / 16)); height: auto; aspect-ratio: 9 / 16; display: block; }
+    body.capture canvas { width: 1080px; height: 1920px; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1080" height="1920" aria-label="Synthetic all-22 motion prototype"></canvas>
+  <script src="tracks.js"></script>
+  <script src="draw.js"></script>
+  <script src="chart.js"></script>
+  <script src="scene.js"></script>
+  <script src="class-data.js"></script>
+  <script src="reconstruction.js"></script>
+  <script src="feature-combine.js"></script>
+  <script src="feature-split.js"></script>
+  <script src="feature.js"></script>
+  <script>
+    // ?cut=feature plays the 36 s public-facts cut. ?t=4.5 draws one still. ?capture=1 waits for window.renderFrame(seconds). ?luma=lu.ma/your-event sets the CTA label.
+    const params = new URLSearchParams(location.search);
+    const Scene = params.get("cut") === "feature" ? window.Feature : window.Scene;
+    const context = document.getElementById("stage").getContext("2d");
+    const options = { lumaLabel: params.get("luma") || undefined };
+    window.renderFrame = (seconds) => Scene.renderAt(context, seconds, options);
+    window.sceneDuration = Scene.DURATION;
+    if (params.has("capture")) {
+      document.body.classList.add("capture");
+      window.renderFrame(0);
+    } else if (params.has("t")) {
+      window.renderFrame(Number(params.get("t")));
+    } else {
+      const started = performance.now();
+      const loop = (now) => {
+        window.renderFrame(((now - started) / 1000) % (Scene.DURATION + 1));
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+  </script>
+</body>
+</html>
