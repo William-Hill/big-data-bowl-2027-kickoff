@@ -1,0 +1,55 @@
+{
+  "id": "pass-protection-search-v1",
+  "status": "exploratory",
+  "prior_exposure": "The first 60-candidate family selected no candidate. It did not inspect validation outcomes. This follow-up changes the football outcome before its calculation. It keeps the original split and thresholds.",
+  "question": "Do Combine movement features predict fewer allowed pressures beyond forty time, draft class, and line position?",
+  "split_salt": "bdb-movement-search-v1",
+  "discovery_fraction": 0.6,
+  "minimum_discovery_players": 30,
+  "minimum_validation_players": 20,
+  "minimum_relative_error_improvement": 0.05,
+  "bootstrap_samples": 5000,
+  "seed": 20261211,
+  "additional_prior_tests": 60,
+  "seasons": [2023, 2024, 2025],
+  "receiver_cut_drills": {},
+  "cut_features": [],
+  "receiver_straight_drills": {},
+  "straight_features": [],
+  "receiver_contexts": [],
+  "pass_rush_drills": [],
+  "pass_rush_features": [],
+  "offensive_line_drills": [
+    "FIVE_YARD_WAVE_DRILL_SLIDE_AND_SHUFFLE",
+    "PASS_RUSH_DROP",
+    "OL_PULL_DRILL_FOLD_BLOCK_RIGHT"
+  ],
+  "offensive_line_features": ["top_speed", "early_speed_gain", "speed_gain_after_turn"],
+  "minimum_plays": {"pass_protection": 20},
+  "baseline": "OLS with an intercept, forty time, draft-class indicators, and tackle and center indicators. Guard is the reference position.",
+  "outcome": "One minus the fraction of pressure_allowed TRUE flags. Use regular-season, non-nullified offensive pass rows with a known TRUE or FALSE flag. Exclude missing flags.",
+  "feature_definitions": {
+    "top_speed": "Maximum speed across an attempt with at least ten valid frames. A turn is not required.",
+    "early_speed_gain": "Speed gain during the complete first second after recorded movement onset. Require a preceding slower frame.",
+    "speed_gain_after_turn": "Speed gain within the complete second after the starter detector's heading-rate peak."
+  },
+  "selection": "Use discovery players only. Require a positive adjusted association and at least 5% lower leave-one-player-out MAE. Select the largest relative improvement. Break ties by candidate ID.",
+  "multiplicity": "Count all 69 planned candidates in the BY correction. Assign conservative p values of one to the previous 60 tests.",
+  "support": [
+    "At least 30 discovery players and 20 validation players.",
+    "A positive validation partial correlation with a 95% interval above zero.",
+    "At least 5% lower validation MAE.",
+    "A paired bootstrap 95% interval above zero for the validation MAE improvement."
+  ],
+  "sensitivity": "Repeat validation with at least 40 eligible plays. Keep the discovery-fitted models fixed.",
+  "stop_rule": "Evaluate these nine candidates once. Validate at most one. Keep failed results. Do not change the split, signs, or thresholds.",
+  "limitations": [
+    "Pressure attribution depends on assignments, double teams, quarterback movement, and release time.",
+    "The player position does not describe every pass-protection assignment.",
+    "The linear model can predict outside the zero-to-one range. Report this diagnostic without clipping predictions.",
+    "Missing flags and unequal play counts affect the cohort.",
+    "The detector and movement onset require football review.",
+    "Bootstrap intervals condition on the fitted models. They omit uncertainty from discovery and selection.",
+    "This remains exploratory research within an existing competition dataset."
+  ]
+}

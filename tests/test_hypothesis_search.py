@@ -2,6 +2,7 @@
 import csv
 import json
 from copy import deepcopy
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -102,6 +103,29 @@ def test_multiplicity_adjustment_matches_scipy_and_counts_ineligible_candidates(
     assert [row["discovery_q_by"] for row in results] == pytest.approx(expected)
 
 
+def test_followup_correction_counts_the_previous_search(plan):
+    plan["additional_prior_tests"] = 60
+    results = select_candidate(_synthetic_inputs(plan), plan)["results"]
+    p_values = [row.get("discovery", {}).get("partial", {}).get("p_two_sided", 1) for row in results]
+    expected = false_discovery_control([*p_values, *([1] * 60)], method="by")
+    assert [row["discovery_q_by"] for row in results] == pytest.approx(expected[:len(results)])
+
+
+def test_line_position_controls_preserve_a_known_added_signal(plan):
+    inputs = _synthetic_inputs(plan)
+    inputs["candidates"] = [inputs["candidates"][0]]
+    inputs["candidates"][0]["group"] = "OL"
+    rng = np.random.default_rng(7)
+    for index, row in enumerate(inputs["cohorts"]["signal"]):
+        row["is_tackle"] = int(index // 3 % 3 == 0)
+        row["is_center"] = int(index // 3 % 3 == 1)
+        row["outcome"] = 0.9 + 0.02 * (row["feature"] - 4) + 0.004 * row["is_tackle"] + float(rng.normal(0, 0.002))
+    result = validate_candidate(inputs, plan, select_candidate(inputs, plan))
+    assert result["supported"]
+    assert result["outcome_unit"] == "fraction"
+    assert result["primary"]["out_of_range_predictions"] == {"baseline": 0, "extended": 0}
+
+
 def test_duplicate_players_fail_before_selection(plan):
     inputs = _synthetic_inputs(plan)
     inputs["cohorts"]["signal"].append(inputs["cohorts"]["signal"][0])
@@ -144,6 +168,15 @@ def test_incomplete_or_censored_start_has_no_early_gain():
     frames = _frames()
     frames[0]["speed"] = 2
     assert movement_features(frames)["early_speed_gain"] is None
+
+
+def test_a_late_turn_has_no_complete_reacceleration_window():
+    frames = _frames()
+    for frame in frames[9:]:
+        frame["direction"] = 90
+    result = movement_features(frames)
+    assert result["speed_at_turn"] is not None
+    assert result["speed_gain_after_turn"] is None
 
 
 def _write(path, rows):
@@ -213,7 +246,10 @@ def test_recorded_selection_and_inputs_cannot_change_before_validation(search_ro
     run = discover(search_root, path, tmp_path / "search")
     assert run["candidates"] == 60
     assert validate(run["run_directory"])["status"] == "no_candidate_selected"
-    from pathlib import Path
+    validation_path = Path(run["run_directory"]) / "validation.json"
+    validation_path.write_text(json.dumps({"status": "no_candidate_selected", "supported": True}))
+    with pytest.raises(ValueError, match="validation result changed"):
+        validate(run["run_directory"])
 
     selection_path = Path(run["run_directory"]) / "selection.json"
     selection = json.loads(selection_path.read_text())
@@ -221,3 +257,28 @@ def test_recorded_selection_and_inputs_cannot_change_before_validation(search_ro
     selection_path.write_text(json.dumps(selection))
     with pytest.raises(ValueError, match="selection changed"):
         validate(run["run_directory"])
+
+
+def test_pressure_outcome_excludes_missing_flags(search_root):
+    raw = search_root / "raw/bdb2027"
+    for filename in ("players.csv", "combine_tracking.csv", "player_play.csv"):
+        with (raw / filename).open() as stream:
+            rows = list(csv.DictReader(stream))
+        for row in rows:
+            if filename == "players.csv":
+                row["nfl_position"] = "G" if row["nfl_id"] == "1" else "T"
+            elif filename == "combine_tracking.csv":
+                row["drill_name"] = "FIVE_YARD_WAVE_DRILL_SLIDE_AND_SHUFFLE"
+            else:
+                row["pressure_allowed"] = "TRUE" if row["play_id"] == "2" else "FALSE"
+        if filename == "player_play.csv":
+            rows.append({**rows[0], "play_id": "6", "pressure_allowed": "NA"})
+        _write(raw / filename, rows)
+    plan = json.loads(DEFAULT_SEARCH_PLAN.with_name("pass-protection-search-plan.json").read_text())
+    plan["minimum_plays"]["pass_protection"] = 1
+    inputs = build_search_inputs(search_root, plan)
+    assert len(inputs["candidates"]) == 9
+    cohort = inputs["cohorts"]["OL/FIVE_YARD_WAVE_DRILL_SLIDE_AND_SHUFFLE/top_speed/pass_protection"]
+    assert cohort[0]["outcome"] == 0.5
+    assert cohort[0]["plays"] == 2
+    assert inputs["diagnostics"]["excluded_rows"]["missing_outcome"] == 1

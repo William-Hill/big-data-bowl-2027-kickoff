@@ -32,6 +32,8 @@ def _read_plan(path):
             raise ValueError(f"{key} must be an integer of at least ten.")
     if not 0 < plan["minimum_relative_error_improvement"] < 1:
         raise ValueError("Set a relative error threshold between zero and one.")
+    if type(plan.get("additional_prior_tests", 0)) is not int or plan.get("additional_prior_tests", 0) < 0:
+        raise ValueError("The count of prior tests must be a non-negative integer.")
     candidates = candidate_family(plan)
     if not candidates or len({row["id"] for row in candidates}) != len(candidates):
         raise ValueError("The candidate family must be nonempty and unique.")
@@ -90,6 +92,8 @@ def validation_markdown(result):
             f"to {evidence['mae_improvement_interval_95'][1]:.4f}.",
             "",
         ]
+        if evidence["out_of_range_predictions"] is not None:
+            lines += [f"Predictions outside zero to one: {evidence['out_of_range_predictions']}.", ""]
     lines += [
         "The models use discovery-fitted coefficients. The bootstrap interval conditions on those models.",
         "The validation correlation uses a separate fit on validation players.",
@@ -148,9 +152,11 @@ def validate(run_directory):
     if select_candidate(inputs, plan) != selection:
         raise ValueError("The recorded selection does not match the discovery rule.")
     result_path = directory / "validation.json"
-    if result_path.exists():
-        return json.loads(result_path.read_text())
     result = validate_candidate(inputs, plan, selection)
+    if result_path.exists():
+        if json.loads(result_path.read_text()) != result:
+            raise ValueError("The saved validation result changed.")
+        return result
     _write(result_path, result)
     (directory / "validation.md").write_text(validation_markdown(result))
     return result

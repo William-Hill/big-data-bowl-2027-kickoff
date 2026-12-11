@@ -17,6 +17,7 @@ def _arrays(rows, group):
     base = np.array([
         [1, row["forty"], int(row["draft_year"] == 2024), int(row["draft_year"] == 2025)]
         + ([row["interior"]] if group == "DL" else [])
+        + ([row["is_tackle"], row["is_center"]] if group == "OL" else [])
         for row in rows
     ], dtype=float)
     feature = np.array([row["feature"] for row in rows], dtype=float)
@@ -74,13 +75,13 @@ def _summary(rows, group):
     }
 
 
-def _adjust_by(results):
+def _adjust_by(results, additional_tests=0):
     """Apply Benjamini-Yekutieli correction across the complete planned family."""
-    count = len(results)
+    count = len(results) + additional_tests
     harmonic = sum(1 / rank for rank in range(1, count + 1))
     ordered = sorted(results, key=lambda item: item.get("discovery", {}).get("partial", {}).get("p_two_sided", 1))
     previous = 1.0
-    for rank in range(count, 0, -1):
+    for rank in range(len(results), 0, -1):
         result = ordered[rank - 1]
         p_value = result.get("discovery", {}).get("partial", {}).get("p_two_sided", 1)
         previous = min(previous, p_value * count * harmonic / rank)
@@ -109,7 +110,7 @@ def select_candidate(inputs, plan):
             except ValueError as error:
                 result.update(status="ineligible", reason=str(error))
         results.append(result)
-    _adjust_by(results)
+    _adjust_by(results, plan.get("additional_prior_tests", 0))
     eligible = [
         row for row in results if row["status"] == "screened"
         and row["discovery"]["partial"]["r"] > 0
@@ -146,6 +147,11 @@ def _validation_report(training, validation, group, plan):
     )
     return {
         "status": "evaluated", "n": len(validation), "supported": supported,
+        "out_of_range_predictions": (
+            {"baseline": int(np.count_nonzero((baseline < 0) | (baseline > 1))),
+             "extended": int(np.count_nonzero((extended < 0) | (extended > 1)))}
+            if group == "OL" else None
+        ),
         "partial": partial, "baseline_mae": baseline_mae, "extended_mae": extended_mae,
         "baseline_mae_interval_95": interval(baseline_loss),
         "extended_mae_interval_95": interval(extended_loss),
@@ -171,8 +177,12 @@ def validate_candidate(inputs, plan, selection):
     stricter = [row for row in validation if row["plays"] >= 2 * candidate["minimum_plays"]]
     return {
         "selected_id": selected_id, "supported": primary["supported"], "primary": primary,
-        "outcome_unit": "seconds" if candidate["group"] == "DL" else "yards",
-        "outcome_sign": "Get-off is negated; lower time is favorable." if candidate["group"] == "DL" else "Higher separation is favorable.",
+        "outcome_unit": {"DL": "seconds", "WR": "yards", "OL": "fraction"}[candidate["group"]],
+        "outcome_sign": {
+            "DL": "Get-off is negated; lower time is favorable.",
+            "WR": "Higher separation is favorable.",
+            "OL": "The outcome is one minus the recorded fraction of allowed pressures.",
+        }[candidate["group"]],
         "sensitivity": _validation_report(training, stricter, candidate["group"], plan),
         "discovery_ids": [row["nfl_id"] for row in training],
         "validation_ids": [row["nfl_id"] for row in validation],

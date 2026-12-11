@@ -8,6 +8,7 @@ from bdb2027.tables import iterate_player_play_rows, load_combine_results, load_
 from bdb2027.tracking import iterate_combine_tracking_rows
 
 DL_POSITIONS = {"DE", "DT", "NT", "OLB"}
+GROUP_POSITIONS = {"DL": DL_POSITIONS, "WR": {"WR"}, "OL": {"T", "G", "C"}}
 FEATURE_NAMES = ("top_speed", "early_speed_gain", "speed_at_turn", "speed_gain_after_turn")
 
 
@@ -28,6 +29,9 @@ def candidate_family(plan):
     for drill in plan["pass_rush_drills"]:
         for feature in plan["pass_rush_features"]:
             candidates.append({"group": "DL", "drill": drill, "feature": feature, "context": "pass_rush", "route": None})
+    for drill in plan.get("offensive_line_drills", []):
+        for feature in plan["offensive_line_features"]:
+            candidates.append({"group": "OL", "drill": drill, "feature": feature, "context": "pass_protection", "route": None})
     for candidate in candidates:
         candidate["id"] = "/".join(candidate[key] for key in ("group", "drill", "feature", "context"))
         candidate["minimum_plays"] = plan["minimum_plays"][candidate["context"]]
@@ -102,6 +106,8 @@ def _outcomes(root, plan, players):
         "game_id", "play_id", "nfl_id", "team_abbr", "possession_team", "pass_result",
         "play_nullified_by_penalty", "route_ran", "team_coverage_man_zone", "separation_at_pass_forward", "player_get_off",
     ]
+    if plan.get("offensive_line_drills"):
+        columns.append("pressure_allowed")
     rows = iterate_player_play_rows(root, columns=columns, nfl_ids=set(players), game_ids=game_ids)
     seen, excluded, sums, counts = set(), Counter(), defaultdict(float), Counter()
     for row in rows:
@@ -123,6 +129,12 @@ def _outcomes(root, plan, players):
         elif position in DL_POSITIONS and not offense:
             outcome = checked_number(row["player_get_off"], "Get-off")
             contexts = ["pass_rush"]
+        elif position in GROUP_POSITIONS["OL"] and offense:
+            flag = row["pressure_allowed"]
+            if flag not in {"TRUE", "FALSE", None}:
+                raise ValueError("Pressure flags must be TRUE, FALSE, or missing.")
+            outcome = None if flag is None else float(flag == "FALSE")
+            contexts = ["pass_protection"]
         else:
             excluded["wrong_side_or_no_route"] += 1
             continue
@@ -146,7 +158,8 @@ def build_search_inputs(root, plan):
     combine = load_combine_results(root, columns=["forty"])
     if None in players or None in combine:
         raise ValueError("Player and Combine keys must be present.")
-    players = {key: row for key, row in players.items() if row["nfl_position"] in DL_POSITIONS | {"WR"}}
+    allowed = set().union(*(GROUP_POSITIONS[candidate["group"]] for candidate in candidates))
+    players = {key: row for key, row in players.items() if row["nfl_position"] in allowed}
     for row in players.values():
         if row["draft_year"] not in {"2023", "2024", "2025"}:
             raise ValueError("The search requires a 2023–2025 draft class.")
@@ -156,7 +169,7 @@ def build_search_inputs(root, plan):
     for candidate in candidates:
         cohort, excluded = [], Counter()
         for identifier, player in sorted(players.items()):
-            if (player["nfl_position"] == "WR") != (candidate["group"] == "WR"):
+            if player["nfl_position"] not in GROUP_POSITIONS[candidate["group"]]:
                 continue
             key = (candidate["drill"], identifier)
             if key not in attempt_counts:
@@ -178,6 +191,8 @@ def build_search_inputs(root, plan):
                 cohort.append({
                     "nfl_id": identifier, "draft_year": int(player["draft_year"]),
                     "interior": int(player["nfl_position"] in {"DT", "NT"}),
+                    "is_tackle": int(player["nfl_position"] == "T"),
+                    "is_center": int(player["nfl_position"] == "C"),
                     "forty": forty, "feature": mean(measurements),
                     "outcome": sums[(identifier, context)] / count, "plays": count,
                     "feature_attempts": len(measurements),
