@@ -106,3 +106,16 @@ The workflow did not evaluate the reserved outcomes.
 
 See `hypothesis-search-results.md` for the methods, failed criteria, and reproduction commands.
 Keep the original demonstration. The search does not supply a supported replacement.
+
+## Athleticism experiment
+
+Use `/athleticism.html` for the complete six-stage workflow.
+This example tests vertical jump beyond draft position on rookie receiving yards per route.
+It contains 52 eligible receivers.
+The added feature reduces primary error by 1.2%, which fails the planned criteria.
+The sensitivity contains 43 receivers and increases error by 3.1%.
+
+Open `/athleticism-video.html` for the full recording and the teaser.
+Both videos show actual executions without cached model results.
+The deck includes the teaser as a separate example.
+See `athleticism-demo.md` for the process, limits, commands, and starter hypotheses.
