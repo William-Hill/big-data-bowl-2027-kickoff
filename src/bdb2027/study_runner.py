@@ -62,7 +62,7 @@ def read_plan(path=DEFAULT_PLAN):
     return plan
 
 
-def study_manifest(data_root, plan, plan_path, extra_sources=()):
+def study_manifest(data_root, plan, plan_path, extra_sources=(), input_files=INPUT_FILES):
     """Return input and source hashes. Reject source changes after startup."""
     current_sources = {str(path.relative_to(MODULE_ROOT)): _digest(path) for path in sorted(MODULE_ROOT.rglob("*.py"))}
     if current_sources != LOADED_SOURCE_HASHES:
@@ -72,7 +72,7 @@ def study_manifest(data_root, plan, plan_path, extra_sources=()):
         path = PROJECT_ROOT / relative
         if path.is_file():
             source_hashes[relative] = _digest(path)
-    inputs = {name: _digest(data_file_path(name, data_root)) for name in INPUT_FILES}
+    inputs = {name: _digest(data_file_path(name, data_root)) for name in input_files}
     revision = "unavailable"
     if shutil.which("git"):
         result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=False)
