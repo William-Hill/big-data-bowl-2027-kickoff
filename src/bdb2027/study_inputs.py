@@ -1,25 +1,11 @@
 """Build the workshop cohort with explicit row contracts and exclusions."""
-import math
 from collections import Counter, defaultdict
 
+from bdb2027.contracts import check_unique_key as _check_key
+from bdb2027.contracts import checked_number as _number
 from bdb2027.drill_phases import attempt_key, attempt_summaries, group_attempt_frames, player_feature_summary
 from bdb2027.tables import iterate_player_play_rows, load_combine_results, load_games, load_players
 from bdb2027.tracking import iterate_combine_tracking_rows
-
-
-def _number(value, label):
-    if value is None:
-        return None
-    number = float(value)
-    if not math.isfinite(number):
-        raise ValueError(f"{label} must be finite or missing.")
-    return number
-
-
-def _check_key(key, seen, label):
-    if any(value is None or value == "" for value in key) or key in seen:
-        raise ValueError(f"{label} keys must be present and unique.")
-    seen.add(key)
 
 
 def _tracking(data_root, plan, players):
