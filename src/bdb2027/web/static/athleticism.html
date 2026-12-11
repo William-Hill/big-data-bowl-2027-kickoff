@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Athleticism beyond draft position | Big Data Bowl</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/athleticism.css">
+</head>
+<body>
+  <header class="lab-header">
+    <a href="/">Big Data Bowl / Experiment Bench</a>
+    <span>RenderATL × Cognition</span>
+  </header>
+  <main class="lab">
+    <aside class="lab-nav">
+      <p class="eyebrow">One hypothesis. A complete record.</p>
+      <h1>Test athleticism beyond draft position.</h1>
+      <p>Use a fixed plan to check whether a Combine measurement adds predictive information.</p>
+      <nav aria-label="Experiment stages">
+        <button data-step="0" aria-current="step"><span>01</span> Specify the claim</button>
+        <button data-step="1" disabled><span>02</span> Check synthetic data</button>
+        <button data-step="2" disabled><span>03</span> Build the cohort</button>
+        <button data-step="3" disabled><span>04</span> Compare the models</button>
+        <button data-step="4" disabled><span>05</span> Review the evidence</button>
+        <button data-step="5" disabled><span>06</span> Save the record</button>
+      </nav>
+      <p class="lab-note">Exploratory analysis.<br>Prior data exposure is recorded.</p>
+      <a href="/athleticism-video.html">Watch the recorded experiment</a>
+    </aside>
+    <div class="lab-workspace" aria-busy="false">
+      <p id="lab-status" role="status" aria-live="polite">Load the fixed plan.</p>
+      <p id="lab-error" role="alert" hidden></p>
+      <section data-panel="0">
+        <p class="eyebrow">Specify / before execution</p>
+        <h2>Does a higher jump add information?</h2>
+        <p class="lab-lead" id="lab-question"></p>
+        <dl class="lab-definitions" id="lab-plan"></dl>
+        <div class="lab-callout">
+          <h3>Keep the same players.</h3>
+          <p>Compare draft position with draft position plus vertical jump. Predict each class from the other two classes.</p>
+          <p>The result must pass the recorded criteria. A small error reduction alone is insufficient.</p>
+        </div>
+        <details id="plan-details">
+          <summary>Inspect the hypothesis and acceptance criteria</summary>
+          <p id="plan-prediction"></p><ul id="plan-support"></ul><p id="plan-exposure" class="lab-note"></p>
+        </details>
+        <button class="lab-primary" id="check-fixture" disabled>Check the synthetic example</button>
+      </section>
+      <section data-panel="1" hidden>
+        <p class="eyebrow">Verify / synthetic data first</p>
+        <h2>Check a known answer.</h2>
+        <p class="lab-lead">The same loader and model must recover a signal that we deliberately put into fictional data.</p>
+        <ul class="lab-checks" id="fixture-checks"></ul>
+        <div class="lab-callout">
+          <h3>A duplicate must stop the calculation.</h3>
+          <p>The check adds a duplicate player-play key. The loader must reject it before a model can use it.</p>
+          <p>These checks test this calculation. They do not establish general agent reliability.</p>
+        </div>
+        <button class="lab-primary" id="build-cohort">Build the real-data cohort</button>
+      </section>
+      <section data-panel="2" hidden>
+        <p class="eyebrow">Obtain and scrub / enforce the contract</p>
+        <h2>Count every exclusion.</h2>
+        <p class="lab-lead"><strong id="cohort-n">—</strong> eligible receivers enter both models.</p>
+        <div class="lab-columns">
+          <div><h3>Player exclusions</h3><dl id="cohort-exclusions" class="lab-definitions"></dl></div>
+          <div><h3>Rookie classes</h3><dl id="cohort-classes" class="lab-definitions"></dl></div>
+        </div>
+        <p id="cohort-routes"></p>
+        <details><summary>Inspect the data contract and checks</summary><ul id="cohort-contract"></ul></details>
+        <button class="lab-primary" id="run-models">Run the class validation</button>
+      </section>
+      <section data-panel="3" hidden>
+        <p class="eyebrow">Model / predict each excluded class</p>
+        <h2 id="model-heading">Compare prediction error.</h2>
+        <p class="lab-lead" id="model-summary"></p>
+        <div id="model-values">
+          <svg id="model-chart" viewBox="0 0 850 190" role="img" aria-label="Mean absolute error for the two models"></svg>
+          <p id="model-interval"></p>
+          <table><caption>Error by excluded draft class, in yards per route</caption>
+            <thead><tr><th>Class</th><th>Players</th><th>Draft only</th><th>Draft + vertical</th></tr></thead>
+            <tbody id="model-folds"></tbody>
+          </table>
+          <p id="model-association" class="lab-note"></p>
+        </div>
+        <button class="lab-primary" id="review-evidence">Review the evidence</button>
+      </section>
+      <section data-panel="4" hidden>
+        <p class="eyebrow">Interpret / retain the result</p>
+        <h2 id="review-heading">Apply the planned criteria.</h2>
+        <ul class="lab-checks" id="review-criteria"></ul>
+        <p id="review-sensitivity"></p>
+        <details id="review-limits"><summary>Inspect the football and data limits</summary><ul id="review-limit-list"></ul></details>
+        <p class="lab-note">Human review remains pending. This workflow does not grant approval on a person's behalf.</p>
+        <button class="lab-primary" id="save-evidence">Save the evidence</button>
+      </section>
+      <section data-panel="5" hidden>
+        <p class="eyebrow">Reproduce / preserve the evidence</p>
+        <h2>Keep the evidence behind the claim.</h2>
+        <p class="lab-lead">The download includes the plan, cohort, source hashes, predictions, checks, and limitations.</p>
+        <dl id="record-fields" class="lab-definitions"></dl>
+        <pre>.venv/bin/python scripts/athleticism_experiment.py \
+  --data-root "$BDB2027_DATA_ROOT"</pre>
+        <p class="lab-note">The command creates a new execution with the same fixed plan. The download records the exact source and input hashes.</p>
+        <button class="lab-primary" id="download-again">Download the evidence again</button>
+        <p><a href="/athleticism-video.html">Open the full recording and teaser</a></p>
+      </section>
+    </div>
+  </main>
+  <script src="/athleticism.js" defer></script>
+</body>
+</html>

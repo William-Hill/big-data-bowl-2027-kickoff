@@ -14,7 +14,7 @@ The static interface uses HTML, CSS, and JavaScript. It has no build step.
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -e '.[dev,data,analysis,web]'
+.venv/bin/python -m pip install -e '.[dev,data,analysis,research,web]'
 .venv/bin/python scripts/write_fixture_data.py --data-root data/fixture
 BDB2027_DATA_ROOT=data/fixture .venv/bin/uvicorn bdb2027.web.app:app --reload
 ```
@@ -32,6 +32,12 @@ Open `http://localhost:8000`.
 | `POST /api/study/run` | Execute the checked same-player comparison |
 | `GET /workshop` | Show the workshop deck with results from the study |
 | `GET /api/study/video` | Stream the locally recorded demo, if present |
+| `GET /api/athleticism/plan` | Read the fixed vertical-jump plan |
+| `POST /api/athleticism/fixture` | Check known answers and a duplicate failure |
+| `POST /api/athleticism/prepare` | Check source data and save a new cohort |
+| `POST /api/athleticism/run/{run_id}` | Compare models on that cohort |
+| `GET /api/athleticism/report/{run_id}` | Download the evidence for the current dataset |
+| `GET /api/athleticism/video/{kind}` | Stream the local full or teaser video |
 
 Example:
 
@@ -79,6 +85,10 @@ Use this sequence in the workshop:
 7. Ask what evidence would falsify the claim.
 
 The interface is an experiment bench. It is not a final competition model.
+
+The `/athleticism.html` page adds a fixed six-stage experiment.
+It compares draft position with draft position plus vertical jump.
+See `athleticism-demo.md` for the full process and recording commands.
 
 ## Reproducible workshop example
 

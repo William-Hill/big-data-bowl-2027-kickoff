@@ -168,6 +168,7 @@ def test_web_stages_and_evidence_match_the_calculation(root, tmp_path, monkeypat
     for name in ("prepare_athleticism", "evaluate_athleticism", "read_athleticism_report"):
         monkeypatch.setattr(runner, name, partial(getattr(runner, name), output_root=output))
     client = TestClient(create_app(root))
+    assert client.get("/athleticism.html").status_code == 200
     assert client.get("/api/athleticism/plan").json()["feature"] == "vertical"
     assert client.post("/api/athleticism/fixture").json()["passed"]
     prepared = client.post("/api/athleticism/prepare").json()
