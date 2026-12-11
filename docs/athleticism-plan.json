@@ -1,0 +1,50 @@
+{
+  "id": "vertical-beyond-draft-v1",
+  "status": "exploratory",
+  "question": "Does vertical jump improve prediction of rookie receiving yards per route beyond draft position?",
+  "prediction": "Higher vertical jump has a positive adjusted association and reduces prediction error beyond draft position.",
+  "prior_exposure": "Earlier work inspected movement features, career honors, draft counts, and honoree profiles. This is exploratory. This vertical-jump comparison was selected before its calculation.",
+  "population": "Players in both the Combine WR group and the NFL WR position, with a recorded draft pick and measured vertical jump.",
+  "seasons": [2023, 2024, 2025],
+  "feature": "vertical",
+  "feature_unit": "inches",
+  "minimum_routes": 50,
+  "sensitivity_minimum_routes": 100,
+  "minimum_players": 30,
+  "minimum_fold_players": 5,
+  "minimum_training_players": 20,
+  "minimum_relative_improvement": 0.05,
+  "bootstrap_samples": 5000,
+  "seed": 20261217,
+  "outcome": "Recorded receiving yards divided by eligible rookie-season routes.",
+  "route_contract": [
+    "Join the player to games through game_id. Use regular-season games in that player's draft year.",
+    "Use offensive rows with a recorded route and a non-nullified play.",
+    "Use pass results C, I, IN, and S. Exclude scrambles.",
+    "Use finite recorded receiving yards, including negative yards.",
+    "Use zero yards for a missing value only when target is FALSE or the pass result is I, IN, or S.",
+    "Exclude an unresolved missing receiving-yard value. Record every exclusion."
+  ],
+  "baseline": "OLS with an intercept and the natural logarithm of overall draft pick.",
+  "extended_model": "The baseline plus measured vertical jump.",
+  "validation": "Leave one draft class out. Fit on the other two classes and predict every eligible player in the excluded class.",
+  "association": "Partial correlation after adjustment for log draft pick and draft-class indicators. Use an approximate Fisher-z 95% interval.",
+  "uncertainty": "Resample paired prediction errors within draft class. The 95% bootstrap interval conditions on the fitted cross-validation predictions.",
+  "support": [
+    "At least 30 eligible players, five in each excluded class, and twenty in each training fold.",
+    "The adjusted correlation interval lies above zero.",
+    "The extended model reduces overall mean absolute error by at least 5%.",
+    "The bootstrap interval for the error improvement lies above zero.",
+    "The extended model reduces error in each of the three excluded classes."
+  ],
+  "sensitivity": "Repeat the same analysis with at least 100 eligible routes. Keep the primary result regardless of the sensitivity result.",
+  "limitations": [
+    "Route depth, quarterback play, injuries, and team opportunity remain uncontrolled.",
+    "The cohort omits undrafted players, missing vertical jumps, and players below the route threshold.",
+    "The outcome describes recorded qualifying routes. It does not describe every offensive snap.",
+    "The supplied cohort is not a complete NFL draft class.",
+    "Cross-validation reuses an explored dataset. It is not independent confirmation.",
+    "The bootstrap interval omits uncertainty from feature selection and overlapping training folds.",
+    "A measured vertical jump is a conventional Combine test. A competition submission also needs a sensor-data link."
+  ]
+}
