@@ -1,0 +1,55 @@
+{
+  "id": "movement-search-v1",
+  "status": "exploratory",
+  "prior_exposure": "Earlier work inspected six route drills and pass-rush results across this dataset. The new split prevents reuse during this search. It does not create a historically untouched dataset.",
+  "question": "Does a drill movement feature improve NFL outcome prediction beyond forty time and draft class?",
+  "split_salt": "bdb-movement-search-v1",
+  "discovery_fraction": 0.6,
+  "minimum_discovery_players": 30,
+  "minimum_validation_players": 20,
+  "minimum_relative_error_improvement": 0.05,
+  "bootstrap_samples": 5000,
+  "seed": 20261211,
+  "seasons": [2023, 2024, 2025],
+  "receiver_cut_drills": {
+    "COMEBACK_ROUTE_RIGHT": "HITCH",
+    "CURL_ROUTE_RIGHT": "HITCH",
+    "DAGGER_ROUTE_LEFT": "IN",
+    "POST_CORNER_ROUTE_RIGHT": "CORNER",
+    "SPEED_OUT_ROUTE_LEFT": "OUT"
+  },
+  "cut_features": ["speed_at_turn", "speed_gain_after_turn", "top_speed"],
+  "receiver_straight_drills": {"GO_ROUTE_RIGHT": "GO"},
+  "straight_features": ["top_speed", "early_speed_gain"],
+  "receiver_contexts": ["all_routes", "man_coverage", "matched_route"],
+  "pass_rush_drills": ["PASS_RUSH_DRILL", "FOUR_BAG_AGILITY_DRILL", "RUN_THE_HOOP_DRILL"],
+  "pass_rush_features": ["top_speed", "early_speed_gain", "speed_gain_after_turn"],
+  "minimum_plays": {"all_routes": 20, "man_coverage": 20, "matched_route": 10, "pass_rush": 20},
+  "baseline": "OLS with an intercept, forty time, and indicators for the 2024 and 2025 draft classes. DL models also include an interior-line indicator.",
+  "outcome_direction": "Higher separation is favorable for WR. Lower get-off time is favorable for DL, so the analysis negates that outcome.",
+  "feature_definitions": {
+    "top_speed": "Maximum speed across every attempt with at least ten valid frames. A turn is not required.",
+    "speed_at_turn": "Speed at the starter detector's largest smoothed heading-rate peak.",
+    "speed_gain_after_turn": "Maximum speed within one second after the detected turn minus turn speed. Require the complete one-second window.",
+    "early_speed_gain": "Speed one second after the first frame at or above 1 yd/s minus speed at that frame. Require a preceding slower frame and a complete window. Interpolate across gaps no larger than 0.2 seconds."
+  },
+  "selection": "Use discovery players only. Require a positive adjusted association and at least 5% lower leave-one-player-out MAE. Select the largest relative MAE improvement. Break ties by candidate ID. Validate only that candidate.",
+  "multiplicity": "Report Benjamini-Yekutieli adjusted discovery p values across the full planned family. These describe the search and do not replace validation.",
+  "support": [
+    "At least 30 discovery players and 20 validation players.",
+    "A positive validation partial correlation with a 95% interval above zero.",
+    "At least 5% lower validation MAE with the feature.",
+    "A paired bootstrap 95% interval above zero for the validation MAE improvement."
+  ],
+  "sensitivity": "For the selected candidate, repeat validation with twice the minimum opportunity count. Keep the discovery-fitted models fixed. Report the result without selecting a replacement.",
+  "stop_rule": "Evaluate the fixed family once. Do not change the split, sign, thresholds, or selected candidate after validation.",
+  "limitations": [
+    "Route-family mappings are approximate. HITCH does not distinguish all comeback and curl depths.",
+    "Separation depends on coverage, route depth, play design, and quarterback timing.",
+    "Get-off depends on alignment, stunts, and snap-count anticipation.",
+    "Missing Combine measurements and unequal play counts affect eligibility.",
+    "Draft-class controls reduce one source of mixture but do not establish causation.",
+    "The detector and movement onset require football review.",
+    "Conditional bootstrap intervals do not include uncertainty from model selection or the discovery sample."
+  ]
+}

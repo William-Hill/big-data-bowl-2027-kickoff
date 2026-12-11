@@ -62,12 +62,13 @@ def read_plan(path=DEFAULT_PLAN):
     return plan
 
 
-def _manifest(data_root, plan, plan_path):
+def study_manifest(data_root, plan, plan_path, extra_sources=()):
+    """Return input and source hashes. Reject source changes after startup."""
     current_sources = {str(path.relative_to(MODULE_ROOT)): _digest(path) for path in sorted(MODULE_ROOT.rglob("*.py"))}
     if current_sources != LOADED_SOURCE_HASHES:
         raise ValueError("Source files changed after process startup. Restart this study process before execution.")
     source_hashes = {f"bdb2027/{key}": value for key, value in current_sources.items()}
-    for relative in ("scripts/workshop_experiment.py", "pyproject.toml"):
+    for relative in ("scripts/workshop_experiment.py", "pyproject.toml", *extra_sources):
         path = PROJECT_ROOT / relative
         if path.is_file():
             source_hashes[relative] = _digest(path)
@@ -142,7 +143,7 @@ def run_study(data_root, output_root=DEFAULT_OUTPUT, plan_path=DEFAULT_PLAN):
     """Run or retrieve a fingerprinted study and retain local evidence files."""
     with RUN_LOCK:
         plan = read_plan(plan_path)
-        manifest = _manifest(data_root, plan, plan_path)
+        manifest = study_manifest(data_root, plan, plan_path)
         run_id = _json_digest(manifest)[:16]
         destination = Path(output_root) / run_id
         report_file = destination / "report.json"
@@ -152,7 +153,7 @@ def run_study(data_root, output_root=DEFAULT_OUTPUT, plan_path=DEFAULT_PLAN):
         primary = compare_players(rows, plan["minimum_plays"], plan["minimum_players"])
         sensitivity = compare_players(rows, plan["sensitivity_minimum_plays"], plan["minimum_players"])
         # A source changed during extraction must not receive the old fingerprint.
-        if _manifest(data_root, plan, plan_path) != manifest:
+        if study_manifest(data_root, plan, plan_path) != manifest:
             raise ValueError("Inputs or code changed during the run. Run the study again.")
         report = {
             "run_id": run_id, "status": "exploratory", "plan": plan, "manifest": manifest,

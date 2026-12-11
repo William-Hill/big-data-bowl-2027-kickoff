@@ -22,3 +22,20 @@ The fixed study permits one primary drill and one planned opportunity threshold 
 Do not search additional drills and report only the strongest result.
 An inconclusive result is a valid workshop outcome.
 This skill provides instructions; executable checks enforce the data contracts.
+
+## Continue the research
+
+Use this mode when the user requests a broader search.
+
+1. Read `docs/hypothesis-search-plan.json`.
+2. Record the full candidate family before the search.
+3. Run the synthetic checks in `tests/test_hypothesis_search.py`.
+4. Run `scripts/hypothesis_search.py discover` with the approved data root.
+5. Inspect the complete discovery ledger.
+6. Run `scripts/hypothesis_search.py validate` on the saved run directory.
+7. Report the selected candidate even if validation fails.
+8. Keep the original experiment and all search results.
+
+Use the same player partition across all candidates.
+Keep validation outcomes out of candidate selection.
+Do not change the split or replace the selected candidate after validation.
