@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Big Data Bowl | Reproducible experiment</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/study.css">
+</head>
+<body>
+  <main class="study-shell">
+    <aside class="study-plan">
+      <p class="eyebrow">RenderATL × Cognition</p>
+      <h1>One question.<br>One recorded experiment.</h1>
+      <p id="question">Load the analysis plan.</p>
+      <dl id="plan"></dl>
+      <p class="study-note">Exploratory analysis. This dataset was inspected before this plan.</p>
+      <button id="study-run" disabled>Run fixed experiment</button>
+      <p id="study-status" role="status" aria-live="polite">Read the plan before execution.</p>
+      <button id="study-download" disabled>Download evidence</button>
+      <p><a href="/">Open the exploration Bench</a></p>
+    </aside>
+    <section class="study-results">
+      <p class="eyebrow">Specify → execute → evaluate → review</p>
+      <h2>Does turn speed add information beyond forty time?</h2>
+      <p id="study-error" class="error-state" role="alert" hidden></p>
+      <div id="study-empty" class="study-card">
+        <h3>The comparison uses the same receivers.</h3>
+        <p>Both models predict each excluded player from the remaining players. Every exclusion and input fingerprint is saved.</p>
+        <p>The result can be inconclusive. Code checks do not establish a football claim.</p>
+      </div>
+      <div id="study-report" hidden>
+        <div class="study-metrics">
+          <article class="study-card"><span>Eligible receivers</span><strong id="study-n"></strong><small id="study-cohort"></small></article>
+          <article class="study-card"><span>Turn speed, adjusted for forty</span><strong id="study-r"></strong><small id="study-ci"></small></article>
+          <article class="study-card"><span>Validation error change</span><strong id="study-mae"></strong><small>Positive means lower error with turn speed. Descriptive diagnostic.</small></article>
+        </div>
+        <div class="study-card">
+          <h3 id="study-decision"></h3>
+          <p id="study-interpretation"></p>
+          <table>
+            <thead><tr><th>Model</th><th>Mean absolute error</th><th>Players</th></tr></thead>
+            <tbody id="study-models"></tbody>
+          </table>
+          <p class="study-note">Exploratory leave-one-player-out validation. No untouched test set or independent error interval.</p>
+        </div>
+        <div class="study-card">
+          <h3>Check the data and the measurement.</h3>
+          <p id="study-checks"></p>
+          <p id="study-exclusions"></p>
+          <p id="study-sensitivity"></p>
+          <p>The detector selects a heading-rate peak. A football reviewer must verify that it marks the intended route break.</p>
+          <svg id="study-phase" viewBox="0 0 800 170" role="img" aria-label="Speed over time for the first valid drill attempt"></svg>
+          <p id="study-phase-label" class="study-note"></p>
+        </div>
+        <details class="study-card">
+          <summary>Inspect the run record and limitations</summary>
+          <p id="study-run-id"></p>
+          <ul id="study-limits"></ul>
+          <pre id="study-command"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
+  <script src="/study.js" defer></script>
+</body>
+</html>

@@ -2,10 +2,11 @@
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, Query, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from bdb2027.study_runner import DEFAULT_OUTPUT, PROJECT_ROOT, read_plan, run_study
 from bdb2027.web.service import DEFAULT_DRILL, ExperimentDataMissing, ExperimentError, ExperimentService
 
 
@@ -40,6 +41,28 @@ def create_app(data_root=None, log_path=None):
     @app.get("/api/options")
     def options(position_group: str | None = Query(default=None)):
         return service.options(position_group=position_group)
+
+    @app.get("/api/study/plan")
+    def study_plan():
+        return read_plan()
+
+    @app.get("/workshop")
+    def workshop_deck():
+        return FileResponse(PROJECT_ROOT / "docs/workshop-slides.html", media_type="text/html")
+
+    @app.get("/api/study/video")
+    def study_video():
+        video = DEFAULT_OUTPUT / "demo.mp4"
+        if not video.is_file():
+            raise HTTPException(status_code=404, detail="Record the local workshop demo first.")
+        return FileResponse(video, media_type="video/mp4")
+
+    @app.post("/api/study/run")
+    def study_run():
+        try:
+            return run_study(service.data_root)
+        except (ValueError, FileNotFoundError) as error:
+            raise ExperimentError(str(error)) from error
 
     @app.get("/api/experiment")
     def experiment(
