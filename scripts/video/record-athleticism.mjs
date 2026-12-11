@@ -14,11 +14,19 @@ const output = resolve(dirname(fileURLToPath(import.meta.url)), "../../outputs/a
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, channel: "chrome" });
 const context = await browser.newContext({
-  viewport: { width: 1920, height: 1080 },
+  viewport: null,
   recordVideo: { dir: output, size: { width: 1920, height: 1080 } },
   acceptDownloads: true,
 });
 const page = await context.newPage(), errors = [], chapters = [];
+// Include Chrome's window frame so its video capture retains the full viewport.
+const inset = await page.evaluate(() => ({ width: outerWidth - innerWidth, height: outerHeight - innerHeight }));
+await page.setViewportSize({ width: 1920, height: 1080 });
+const cdp = await context.newCDPSession(page);
+const { windowId } = await cdp.send("Browser.getWindowForTarget");
+await cdp.send("Browser.setWindowBounds", {
+  windowId, bounds: { width: 1920 + inset.width, height: 1080 + inset.height },
+});
 page.on("pageerror", error => errors.push(error.message));
 const start = performance.now();
 async function caption(text, seconds) {
@@ -115,12 +123,19 @@ try {
   const duration = Number(execFileSync("ffprobe", [
     "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", file,
   ], { encoding: "utf8" }).trim());
+  const captionPixel = execFileSync("ffmpeg", [
+    "-v", "error", "-ss", "1", "-i", file, "-vf", "format=rgb24,crop=1:1:960:1055",
+    "-frames:v", "1", "-f", "rawvideo", "pipe:1",
+  ]);
+  assert.equal(captionPixel.length, 3);
+  assert.ok([...captionPixel].every(value => value < 80), "The encoded video clips the caption area.");
   if (mode === "teaser") assert.ok(duration <= 30, `The teaser is ${duration} seconds.`);
   const receipt = {
     mode, run_id: report.run_id, fingerprint: report.fingerprint, duration_seconds: duration,
     file, sha256: createHash("sha256").update(await readFile(file)).digest("hex"),
     origin, cached_result: false, altered_playback_speed: false, caption_overlay: true,
-    verified: ["Synthetic checks", "Rendered cohort count", "Rendered model change", "Downloaded evidence matches report", "No browser exceptions"],
+    verified: ["Synthetic checks", "Rendered cohort count", "Rendered model change", "Downloaded evidence matches report",
+      "No browser exceptions", "Complete caption area in the encoded video"],
     chapters, source_revision: report.manifest.git_revision,
   };
   await writeFile(resolve(output, `${mode}-receipt.json`), JSON.stringify(receipt, null, 2) + "\n");
