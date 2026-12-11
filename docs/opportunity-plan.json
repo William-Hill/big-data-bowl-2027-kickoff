@@ -1,0 +1,34 @@
+{
+  "status": "exploratory",
+  "prior_exposure": "Earlier studies inspected this dataset, including receiver routes, draft counts, honors, and Combine profiles. This is not independent confirmation.",
+  "population": "Drafted players whose NFL position agrees with their Combine group, with at least one recorded rookie regular-season pass participation.",
+  "groups": ["DB", "DL", "OL", "TE", "WR"],
+  "outcome": "Count of recorded rookie regular-season player-play rows with a known team, the correct offensive or defensive side, pass result C/I/IN/S, and no nullifying penalty.",
+  "missing": "Exclude players without recorded rookie pass participation. Do not infer zero NFL opportunity from an absent record.",
+  "candidates": [
+    {"id": "draft", "hypothesis": "Earlier draft selections predict more recorded rookie pass participation.", "feature": "Negative log overall pick", "baseline": "Position-group intercepts"},
+    {"id": "forty", "hypothesis": "Faster forty times improve rookie participation predictions beyond draft position.", "feature": "Negative forty time", "baseline": "Position-group intercepts and negative log overall pick"},
+    {"id": "college", "hypothesis": "Higher NGS college-production scores improve rookie participation predictions beyond draft position.", "feature": "NGS college-production score", "baseline": "Position-group intercepts and negative log overall pick"}
+  ],
+  "model": "OLS on log(1 + participation count). Convert predictions with expm1 and floor at zero. Calculate MAE in recorded plays.",
+  "validation": "Exclude each draft class in turn. Fit both models on the other two classes. This is retrospective class validation.",
+  "association": "Partial correlation on log(1 + count), with the baseline covariates and draft-class indicators.",
+  "criteria": [
+    "At least 30 players, five in each excluded class, and twenty in each training fold.",
+    "The adjusted correlation interval lies above zero.",
+    "Benjamini-Yekutieli q is below 0.05 across these three comparisons.",
+    "Overall MAE falls by at least 5%.",
+    "The paired bootstrap interval for MAE improvement lies above zero.",
+    "MAE falls in each excluded class."
+  ],
+  "bootstrap": "5000 paired resamples, stratified by draft class and position group, conditional on fitted predictions.",
+  "seed": 20261217,
+  "reporting": "Keep all three results. Report results by group as diagnostics, without selecting a group after calculation.",
+  "limitations": [
+    "Recorded participation measures opportunity, not efficiency or elite performance.",
+    "Team depth, scheme, health, and draft investment affect opportunity.",
+    "The supplied cohort omits some NFL players and may omit some participation records.",
+    "The NGS score dates require verification before a prospective prediction claim.",
+    "This correction covers the current three comparisons. Earlier exploration prevents a confirmatory interpretation."
+  ]
+}

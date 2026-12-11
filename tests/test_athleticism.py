@@ -1,6 +1,7 @@
 """Verify the fixed experiment through its loader, model, and web interfaces."""
 import csv
 import json
+import math
 from copy import deepcopy
 from functools import partial
 from pathlib import Path
@@ -12,6 +13,7 @@ from bdb2027 import athleticism_runner as runner
 from bdb2027.athleticism_fixture import write_athleticism_fixture
 from bdb2027.athleticism_inputs import build_athleticism_cohort
 from bdb2027.athleticism_statistics import compare_athleticism
+from bdb2027.opportunity_study import build_participation, compare_participation, run_participation
 from bdb2027.web.app import create_app
 
 
@@ -183,3 +185,62 @@ def test_web_stages_and_evidence_match_the_calculation(root, tmp_path, monkeypat
         stream.write("\n")
     other_client = TestClient(create_app(other))
     assert other_client.get(f"/api/athleticism/report/{prepared['run_id']}").status_code == 400
+
+
+@pytest.fixture
+def participation_root(root):
+    def add_measurements(rows):
+        for row in rows:
+            index = int(row["nfl_id"]) % 100
+            row["forty"] = 4.3 + (index % 4) * 0.15
+            row["ngs_college_production_score"] = 50 + (index % 5) * 8
+        return rows
+
+    def select_plays(rows):
+        selected = []
+        for row in rows:
+            index = int(row["nfl_id"]) % 100
+            pick, forty = 10 + (index // 4) * 30, 4.3 + (index % 4) * 0.15
+            count = round(math.expm1(4.5 - 0.3 * math.log(pick) - 0.9 * (forty - 4.3)))
+            if int(row["play_id"]) < count:
+                selected.append(row)
+        return selected
+
+    _edit(root, "combine_results.csv", add_measurements)
+    _edit(root, "player_play.csv", select_plays)
+    return root
+
+
+def test_participation_workflow_recovers_known_signals(participation_root, tmp_path):
+    report, folder = run_participation(participation_root, tmp_path / "participation")
+    results = {row["id"]: row for row in report["results"]}
+    assert results["draft"]["supported"]
+    assert results["forty"]["supported"]
+    assert all(row["n"] == 72 for row in results.values())
+    assert json.loads((folder / "report.json").read_text()) == report
+
+
+def test_participation_contract_excludes_absence_and_rejects_duplicates(participation_root):
+    absent = "202300"
+    _edit(participation_root, "player_play.csv", lambda rows: [row for row in rows if row["nfl_id"] != absent])
+    cohort, audit = build_participation(participation_root)
+    assert len(cohort) == 71
+    assert audit["excluded_players"]["no_recorded_rookie_pass_participation"] == 1
+    assert all(row["plays"] > 0 for row in cohort)
+    _edit(participation_root, "player_play.csv", lambda rows: rows + [rows[0]])
+    with pytest.raises(ValueError, match="unique"):
+        build_participation(participation_root)
+
+
+def test_participation_class_predictions_exclude_that_class(participation_root):
+    cohort, _ = build_participation(participation_root)
+    first = compare_participation(cohort, "forty", 123)
+    changed = deepcopy(cohort)
+    for row in changed:
+        if row["year"] == 2025:
+            row["plays"] += 100
+    second = compare_participation(changed, "forty", 123)
+    keys = {row["nfl_id"] for row in cohort if row["year"] == 2025}
+    a = [(row["baseline"], row["extended"]) for row in first["predictions"] if row["nfl_id"] in keys]
+    b = [(row["baseline"], row["extended"]) for row in second["predictions"] if row["nfl_id"] in keys]
+    assert a == b
