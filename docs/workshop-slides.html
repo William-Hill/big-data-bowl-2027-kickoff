@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Data Bowl 2027: Kickoff with Devin AI</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #06111d; color: #eef2f4; font-family: ui-sans-serif, system-ui, sans-serif; overflow: hidden; }
+  #stage { position: absolute; width: 1600px; height: 900px; transform-origin: top left; }
+  .slide { display: none; height: 100%; padding: 80px 100px; flex-direction: column; justify-content: center; }
+  .slide.active { display: flex; }
+  h1 { font-size: 76px; line-height: 1.12; margin: 0 0 42px; }
+  h2 { color: #ffd84d; font-size: 64px; line-height: 1.15; margin: 0 0 36px; }
+  p, li, a { font-size: 54px; line-height: 1.3; }
+  p { margin: 18px 0; }
+  a { color: #7fdcff; }
+  .flow { color: #7fdcff; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .metrics strong { display: block; color: #7fdcff; font-size: 88px; }
+  video { width: 100%; max-height: 680px; background: black; }
+  .video-slide { padding: 35px 55px; }
+  .video-slide h2 { margin-bottom: 16px; }
+  nav { position: fixed; bottom: 12px; left: 20px; right: 20px; display: flex; justify-content: space-between; }
+  nav button { background: #132b3f; color: white; border: 1px solid #7b8d9a; padding: 8px 14px; cursor: pointer; }
+  #notes { position: fixed; inset: 10%; background: #fff; color: #15212b; padding: 35px; overflow-y: auto; z-index: 2; }
+  #notes, #notes a, #notes p { font-size: 20px; }
+  #notes[hidden] { display: none; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <section class="slide">
+    <h1>Big Data Bowl 2027:<br>Kickoff with Devin AI</h1>
+    <p>By the end, you can run a reproducible experiment and explain what its evidence supports.</p>
+    <p class="flow">RenderATL × Cognition · December 17, 2026</p>
+  </section>
+  <section class="slide">
+    <h2>The competition asks a research question.</h2>
+    <p>The Big Data Bowl is an annual analytics competition on Kaggle with the NFL.</p>
+    <p>This year, find non-obvious links between Combine performance and performance in NFL games.</p>
+  </section>
+  <section class="slide">
+    <h2>OSEMN describes the analysis tasks.</h2>
+    <p class="flow">Obtain · Scrub · Explore · Model · iNterpret</p>
+    <p>We also need an explicit plan, executable checks, and a record that another person can reproduce.</p>
+  </section>
+  <section class="slide">
+    <h2>Each step produces evidence.</h2>
+    <p class="flow">Specify → Execute → Evaluate → Review</p>
+    <p>Save the plan, input fingerprints, code, diagnostics, and result.</p>
+    <p>A person checks the assumptions and decides what the evidence supports.</p>
+  </section>
+  <section class="slide">
+    <h2>A Skill makes the procedure reusable.</h2>
+    <p>Our repository Skill tells Devin which plan to read, which tests to run, and which evidence to report.</p>
+    <p class="flow">Invoke bdb-experiment.</p>
+    <p>The code enforces the data checks.</p>
+  </section>
+  <section class="slide">
+    <h2>Define the data before the calculation.</h2>
+    <p>Tracking frames become drill attempts. Eligible NFL plays become one outcome per player.</p>
+    <p>Check keys, units, missing values, and exclusions before joining the player summaries.</p>
+  </section>
+  <section class="slide">
+    <h2>Our hypothesis concerns added information.</h2>
+    <p>Speed at the detected turn may help predict receiver separation beyond forty-yard time.</p>
+    <p>We expect a positive adjusted association and lower prediction error when turn speed is added.</p>
+  </section>
+  <section class="slide">
+    <h2>Fix the comparison before execution.</h2>
+    <p>Use wide receivers in the comeback drill with at least 20 eligible NFL pass plays.</p>
+    <p>Compare both models on the same players. Repeat at 50 plays as a planned sensitivity check.</p>
+    <p>This dataset was explored earlier.</p>
+  </section>
+  <section class="slide">
+    <h2>Run the experiment in the Bench.</h2>
+    <p><a href="/study.html" target="_blank" rel="noopener">Open the reproducible experiment</a></p>
+    <p>Inspect the exclusions, validation errors, and detected turn. Download the evidence.</p>
+  </section>
+  <section class="slide video-slide">
+    <h2>A recorded run on competition data</h2>
+    <video id="demo" controls muted playsinline preload="metadata" src="/api/study/video"></video>
+  </section>
+  <section class="slide">
+    <h2 id="result-title">Load the fixed experiment.</h2>
+    <div class="metrics">
+      <div><p>Adjusted turn-speed correlation</p><strong id="partial">Pending</strong><p id="partial-ci"></p></div>
+      <div><p>Prediction error, in yards</p><strong id="prediction">Pending</strong><p>Forty only → forty plus turn speed</p></div>
+    </div>
+  </section>
+  <section class="slide">
+    <h2 id="decision-title">Review the evidence.</h2>
+    <p id="decision">The planned criteria determine the conclusion.</p>
+    <p id="sensitivity"></p>
+    <p>Prediction errors are exploratory diagnostics. We did not use an untouched test set.</p>
+  </section>
+  <section class="slide">
+    <h2>The measurement still needs football review.</h2>
+    <p>A heading-rate peak does not establish route quality.</p>
+    <p>Separation also depends on route assignments, coverage, and quarterback timing. Our outcome averages multiple NFL route types.</p>
+  </section>
+  <section class="slide">
+    <h2>Review the code and the analysis separately.</h2>
+    <p>Devin Review can inspect code changes. OpenTelemetry can record agent actions.</p>
+    <p>Statistical diagnostics and football judgment determine whether a research claim is justified.</p>
+  </section>
+  <section class="slide">
+    <h2>You can now produce a reviewable experiment.</h2>
+    <p>Keep its plan, checked inputs, code, and results together.</p>
+    <p>Choose one change to the feature definition. Record the reason before the next run.</p>
+    <p>Redeem your free Devin credits for the workshop.</p>
+  </section>
+</main>
+<aside id="notes" hidden>
+  <button id="close-notes">Close sources</button>
+  <h3>Sources and speaker notes</h3>
+  <p>This workshop adapts Netflix's plan, execution, diagnostic review, and revision process. OSEMN remains a task taxonomy.</p>
+  <p><a href="https://github.com/Netflix-Skunkworks/oci-agent">Netflix OCI reference implementation</a> · research software, not a causal guarantee for this example.</p>
+  <p><a href="https://docs.devin.ai/product-guides/skills">Cognition Skills</a> ·
+     <a href="https://docs.devin.ai/release-notes/2026">Knowledge migration, September 18, 2026</a></p>
+  <p><a href="https://devin.ai/blog/devin-review-2">Devin Review 2.0, November 5, 2026</a> ·
+     <a href="https://docs.devin.ai/cli/reference/otel">OpenTelemetry</a></p>
+  <p><a href="https://devin.ai/ai-data-analyst-2">Cognition's AI analyst guide</a> ·
+     <a href="https://devin.ai/customers/angellist">AngelList migration and reconciliation</a></p>
+  <p>The local example invokes the repository Skill. It does not claim a hosted Review, a Bot, or an OpenTelemetry collector run.</p>
+  <p>Results load from the current fixed study. The recording has its own run ID in outputs/workshop/video-receipt.json.</p>
+  <p id="source-run"></p>
+  <p>The earlier workshop deck remains in outputs/workshop/before-workflow-update.html. The event host deck is separate.</p>
+</aside>
+<nav aria-label="Presentation controls">
+  <div><button id="previous">← Previous</button> <button id="next">Next →</button> <button id="show-notes">Sources</button></div>
+  <button id="counter" aria-label="Current slide"></button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll(".slide")];
+  let current = 0;
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, position) => {
+      slide.classList.toggle("active", position === current);
+      const video = slide.querySelector("video");
+      if (video) {
+        video.pause();
+        if (position === current) {
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        }
+      }
+    });
+    document.getElementById("counter").textContent = `${current + 1} / ${slides.length}`;
+  }
+  function resize() {
+    const scale = Math.min(innerWidth / 1600, (innerHeight - 50) / 900);
+    const stage = document.getElementById("stage");
+    stage.style.transform = `scale(${scale})`;
+    stage.style.left = `${(innerWidth - 1600 * scale) / 2}px`;
+    stage.style.top = `${(innerHeight - 50 - 900 * scale) / 2}px`;
+  }
+  document.getElementById("previous").onclick = () => show(current - 1);
+  document.getElementById("next").onclick = () => show(current + 1);
+  document.getElementById("show-notes").onclick = () => { document.getElementById("notes").hidden = false; };
+  document.getElementById("close-notes").onclick = () => { document.getElementById("notes").hidden = true; };
+  document.addEventListener("keydown", event => {
+    if (event.target.closest("video,button,a") || !document.getElementById("notes").hidden) return;
+    if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); show(current + 1); }
+    if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); show(current - 1); }
+  });
+  window.addEventListener("resize", resize);
+  show(0); resize();
+  fetch("/api/study/run", { method: "POST" }).then(async response => {
+    const report = await response.json();
+    if (!response.ok) throw new Error(report.detail || "Study failed");
+    const primary = report.primary;
+    const correlation = primary.partial_correlation;
+    const validation = primary.validation;
+    const fixed = value => Number.isFinite(value) ? value.toFixed(3) : "Unavailable";
+    document.getElementById("result-title").textContent = `The comparison includes ${primary.n} receivers.`;
+    document.getElementById("partial").textContent = fixed(correlation.r);
+    document.getElementById("partial-ci").textContent = correlation.interval_95
+      ? `95% interval ${fixed(correlation.interval_95[0])} to ${fixed(correlation.interval_95[1])}; n=${primary.n}`
+      : `Interval unavailable; n=${primary.n}`;
+    document.getElementById("prediction").textContent = validation.available
+      ? `${fixed(validation.baseline_mae_yards)} → ${fixed(validation.extended_mae_yards)}` : "Unavailable";
+    document.getElementById("decision-title").textContent = primary.decision === "exploratory_support"
+      ? "The exploratory criteria are met." : "The evidence does not support the hypothesis.";
+    document.getElementById("decision").textContent = primary.decision_note;
+    const sensitivity = report.sensitivity.partial_correlation;
+    document.getElementById("sensitivity").textContent = `At least ${report.sensitivity.minimum_plays} plays: adjusted r=${fixed(sensitivity.r)}, n=${sensitivity.n}.`
+      + (sensitivity.interval_95 ? ` 95% interval ${fixed(sensitivity.interval_95[0])} to ${fixed(sensitivity.interval_95[1])}.` : "");
+    document.getElementById("source-run").textContent = `Current result run: ${report.run_id}. ${report.plan.prior_exposure}`;
+  }).catch(error => {
+    document.getElementById("result-title").textContent = "The experiment could not load.";
+    document.getElementById("partial-ci").textContent = error.message;
+    document.getElementById("decision").textContent = "Open this deck through the local Bench at /workshop.";
+  });
+</script>
+</body>
+</html>
