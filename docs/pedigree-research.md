@@ -4,6 +4,7 @@ The supplied dataset has school and conference values for all 510 players.
 We collected 47,984 public recruiting records across the 2010–2022 classes.
 We found one candidate record for 403 players, multiple candidates for 49, and no candidate for 58.
 These are name-based candidates, not 452 verified player links.
+Four players share a candidate identity with another NFL player.
 No recruiting candidate is approved for a performance model.
 
 ## Sources and collection
@@ -102,3 +103,6 @@ It preserves file hashes and creates a local report under `outputs/pedigree/`.
 The joined candidates and downloaded files remain local.
 The raw competition files remain unchanged.
 Later source releases can differ; compare their hashes before a reproduction claim.
+
+Audit code commit: `c2c8eb4`.
+Local audit: `outputs/pedigree/94ad49227c3e4e93/audit.json`.
