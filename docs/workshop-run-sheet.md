@@ -21,19 +21,21 @@ The agent helps implement the process. A person reviews the definitions, evidenc
 ## Demonstration
 
 1. Open `/workshop` on the local Bench server.
-2. State the hypothesis before the run.
-3. State that an earlier session inspected six route drills.
-4. Open `/study.html`.
-5. Run the fixed experiment.
-6. Check the same-player count for both models.
-7. Inspect the exclusions.
-8. Inspect the detector plot.
+2. Open `/experiment-library.html` for the hypotheses, analyses, results, and process map.
+3. State the hypothesis and prior data exposure before each execution.
+4. Use `/study.html` to explain the sensor measurement and its limits.
+5. Use `/athleticism.html` to show the complete staged workflow.
+6. Use `/case-lab.html?case=opportunity` to distinguish chances to play from performance.
+7. Use `/case-lab.html?case=interior` to show the sample requirement.
+8. Use `/case-lab.html?case=pedigree` to inspect source conflicts before a model.
 9. Download the evidence.
-10. Open the saved report and reproduction command.
+10. Inspect the saved hashes and reproduction command.
 
 Use the local video if the live demonstration fails.
-The video shows a cached run. Its receipt identifies the source run.
+Open `/experiment-library.html#recordings` for the promo, complete demonstration, and individual captures.
+Each receipt identifies its source execution and any cached replay.
 The source deck requires the local server.
+See [the complete experiment and recording guide](experiment-workshop.md).
 
 ## Result from the completed example
 
