@@ -106,3 +106,33 @@ def test_small_primary_and_missing_sensitivity_remain_visible(root):
     assert report["primary"]["available"] is False
     assert report["sensitivity"]["n"] == 0
     assert report["sensitivity"]["available"] is False
+
+
+def test_missing_measurements_exclude_players_without_zero_imputation(root):
+    def change(rows):
+        rows[0]["short_shuttle"] = "NA"
+        return rows
+    _edit(root, "combine_results", change)
+    report, _ = run_interior_line(root, root / "outputs")
+    assert report["primary"]["n"] == 71
+    assert report["diagnostics"]["excluded_players"]["missing_short_shuttle"] == 1
+
+
+def test_a_later_season_does_not_change_rookie_counts(root):
+    def change(rows):
+        other = {**rows[0], "game_id": "fixture-2024"}
+        return [*rows, other]
+    _edit(root, "player_play", change)
+    report, _ = run_interior_line(root, root / "outputs")
+    assert report["primary"]["plays"] == 72 * 240
+    assert report["diagnostics"]["excluded_plays"]["outside_rookie_regular_season"] == 1
+
+
+@pytest.mark.parametrize("field,value", [("game_id", "unknown-game"), ("play_id", "")])
+def test_unresolved_game_or_play_identity_stops_execution(root, field, value):
+    def change(rows):
+        rows[0][field] = value
+        return rows
+    _edit(root, "player_play", change)
+    with pytest.raises(ValueError):
+        run_interior_line(root, root / "outputs")
