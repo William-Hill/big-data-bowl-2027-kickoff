@@ -105,7 +105,7 @@ The scripts require Chrome, FFmpeg, and FFprobe.
 They click the real controls and verify the evidence download.
 They preserve normal playback speed.
 The recordings have captions and no audio.
-The promo contains six excerpts of approximately four seconds each.
+The promo contains seven excerpts of approximately four seconds each.
 The complete video joins five workshop captures.
 The search ledger appears in the catalog; the recordings do not rerun all 69 comparisons.
 
@@ -118,7 +118,9 @@ The videos and private reports remain outside version control.
 
 ## Recorded examples
 
-The five captures use source commit `5736428`.
+The turn-speed and vertical-jump captures use source commit `5736428`.
+The guard/center capture uses `85685e2`.
+The opportunity and pedigree captures use `e71e47d`.
 All five execute new calculations.
 Their receipts report no cached result.
 The clips preserve normal playback speed.
@@ -127,9 +129,9 @@ The clips preserve normal playback speed.
 | --- | ---: | --- |
 | Turn speed | 32.96 seconds | `f0fcb2288159f021` |
 | Vertical jump | 114.84 seconds | `5a35b37491cd3a22a6c0` |
-| Draft opportunity | 57.76 seconds | `7bea19a93b3d4bf0a7b60ac15cfd3551` |
-| Guard/center shuttle | 57.32 seconds | `51c05bb4fdd44a90a34904ed502194f6` |
-| Recruiting audit | 56.48 seconds | `11d6504802db418c8d982afdd8836402` |
+| Draft opportunity | 58.44 seconds | `e43a27743243478e94df219964b6dc52` |
+| Guard/center shuttle | 57.24 seconds | `ff1921cbd2bd4dfbba68a1901bfac271` |
+| Recruiting audit | 56.72 seconds | `0640da3cfc5a4dadb3a74ae805637093` |
 
-The complete video lasts 319.36 seconds.
-The promo lasts 23.84 seconds.
+The complete video lasts 320.20 seconds.
+The promo lasts 27.80 seconds.
