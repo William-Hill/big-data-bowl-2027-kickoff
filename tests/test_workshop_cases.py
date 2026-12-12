@@ -40,6 +40,8 @@ def test_real_workflow_calls_and_private_evidence(tmp_path, monkeypatch, kind):
     report = response.json()
     assert report["cached_result"] is False
     assert report["human_review"] == "pending"
+    if kind == "interior":
+        assert report["summary"]["decision"] == "Exploratory support"
     assert client.post(f"/api/cases/{kind}/run/{token}").status_code == 409
     download = client.get(f"/api/cases/evidence/{token}")
     assert download.json() == report
@@ -70,3 +72,13 @@ def test_cross_origin_mutations_and_unknown_cases_are_rejected(tmp_path):
     assert catalog["cases"]["pedigree"]["kind"] == "Source audit; no performance test"
     assert client.get("/case-lab.html").status_code == 200
     assert client.get("/experiment-library.html").status_code == 200
+
+
+def test_input_failure_does_not_export_evidence(tmp_path):
+    client = TestClient(create_app(tmp_path / "missing"))
+    checked = client.post("/api/cases/interior/check")
+    assert checked.status_code == 200
+    token = checked.json()["execution_id"]
+    assert client.post(f"/api/cases/interior/run/{token}").status_code == 400
+    assert client.get(f"/api/cases/evidence/{token}").status_code == 404
+    assert client.post(f"/api/cases/interior/run/{token}").status_code == 409
