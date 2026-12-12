@@ -77,6 +77,8 @@ def execute_case(kind, root, execution_id, fixture, output=OUTPUT, recruiting_so
         sources = recruiting_sources or PROJECT_ROOT / "outputs/pedigree/inputs"
         report = audit_pedigree(root, sources)
         counts = report["summary"]
+        checked = counts.get("source_checked_profiles", 0)
+        conflict_count = counts.get("profiles_with_source_conflicts", 0)
         conflicts = [
             {"name": row["source_checked_profile"]["name"], "issues": row["issues"]}
             for row in report["records"] if row["source_checked_profile"] and row["issues"]
@@ -85,7 +87,7 @@ def execute_case(kind, root, execution_id, fixture, output=OUTPUT, recruiting_so
             "decision": "Source review required",
             "headline": "Resolve the source and identity questions before a performance test.",
             "metrics": [["NFL players", counts["players"]], ["Recruiting records", counts["source_rows"]],
-                        ["Profile conflicts", counts.get("profiles_with_source_conflicts", 0)]],
+                        ["Conflicts in checked profiles", f"{conflict_count} of {checked}" if checked else "None checked"]],
             "interpretation": "A high-school rating and a junior-college rating describe different assessment stages.",
             "comparisons": [
                 {"name": label, "players": counts.get(key, 0), "error_reduction_percent": None, "decision": "Identity review required"}

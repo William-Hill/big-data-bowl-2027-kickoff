@@ -42,6 +42,8 @@ def test_real_workflow_calls_and_private_evidence(tmp_path, monkeypatch, kind):
     assert report["human_review"] == "pending"
     if kind == "interior":
         assert report["summary"]["decision"] == "Exploratory support"
+    elif kind == "pedigree":
+        assert report["summary"]["metrics"][-1][1] == "None checked"
     assert client.post(f"/api/cases/{kind}/run/{token}").status_code == 409
     download = client.get(f"/api/cases/evidence/{token}")
     assert download.json() == report
