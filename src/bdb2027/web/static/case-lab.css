@@ -1,0 +1,34 @@
+.lab-nav select { width: 100%; margin: 12px 0 22px; padding: 12px 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.case-rule { border-left: 3px solid var(--accent); padding: 15px 20px; background: var(--panel); }
+.case-metrics { display: flex; flex-wrap: wrap; gap: 22px 55px; padding: 24px 0; margin: 24px 0; border-block: 1px solid var(--line); }
+.case-metrics div { display: flex; flex-direction: column-reverse; gap: 10px; }
+.case-metrics dt { color: var(--muted); font-size: 1rem; }
+.case-metrics dd { margin: 0; font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1; color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
+#case-error { padding: 16px; border-left: 3px solid var(--danger); color: var(--danger); }
+#result-decision[data-status="review"] { color: #805321; }
+.case-table { overflow-x: auto; }
+.case-table th, .case-table td { vertical-align: top; }
+.lab-workspace pre { max-height: 360px; overflow: auto; }
+#download { text-decoration: none; }
+.library { max-width: 1440px; margin: auto; padding: 50px 5vw 90px; }
+.library h1 { max-width: 900px; font-size: clamp(2.1rem, 4vw, 3.8rem); letter-spacing: -.04em; line-height: 1.08; }
+.library h2 { font-size: 2rem; margin-top: 55px; }
+.library p { max-width: 70ch; line-height: 1.6; }
+.library a { color: var(--accent-strong); }
+.library table { width: 100%; border-collapse: collapse; }
+.library th, .library td { padding: 18px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.5; min-width: 170px; }
+.library th { font-size: .9rem; color: var(--muted); }
+.library .process { display: grid; grid-template-columns: 1fr 1fr; gap: 0 50px; padding: 0; list-style: none; }
+.process li { padding: 20px 0; border-top: 1px solid var(--line); }
+.process h3 { font-size: 1.2rem; margin: 0 0 12px; }
+.video-list { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; }
+.video-list video { width: 100%; display: block; background: #18251e; }
+.video-list article { min-width: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+.video-list h3 { margin-bottom: 8px; }
+.library .lead { font-size: 1.4rem; }
+@media (max-width: 850px) {
+  .library .process, .video-list { grid-template-columns: 1fr; }
+  .case-metrics { gap: 28px; }
+  .lab-header { flex-wrap: wrap; }
+  .lab-workspace h2 { font-size: 2.3rem; }
+}
