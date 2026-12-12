@@ -1,8 +1,43 @@
-# One opportunity hypothesis passes
+# Earlier draft picks generally got more chances to play
 
-Earlier draft selections predict more recorded rookie pass participation.
+We counted the regular-season pass plays that each player took part in during his first NFL season.
+Across 328 eligible players, we counted 71,801 appearances on pass plays.
+A single NFL play can count for several players.
+A receiver can count even when the quarterback throws to someone else.
+A lineman can count while he blocks or rushes the passer.
+A defensive back can count whether he stops a completion or allows one.
+
+Earlier draft picks generally appeared on more of these pass plays.
+This measures their chances to play.
+It does not grade how well they played.
+Coaching decisions, injuries, and roster depth can affect those chances.
+
+The 11.6% result describes the accuracy of our predictions.
+With position alone, our predictions missed by about 152 recorded pass plays per player, on average.
+With draft position included, that average miss fell to about 134 plays.
+It does not mean that earlier picks played 11.6% more.
+
 This exploratory result passes all six criteria in the fixed plan.
-The cohort contains 328 drafted players and 71,801 recorded pass participations.
+The dataset does not include every NFL player or every NFL snap.
+The result also differs by position: the model became less accurate for defensive linemen.
+
+## The Combine question remains separate
+
+We want to know whether a workout measurement helps identify players who will perform better in NFL games.
+For example, do linemen with quicker feet allow pressure less often?
+Do pass rushers with more explosive starts beat blockers more often?
+Do receivers who maintain speed through a cut create more space from defenders?
+
+The tests of forty time and vertical jump did not establish an added prediction benefit under their plans.
+That does not prove that Combine measurements have no value.
+It means that those specific tests did not support the claims.
+The [source review](combine-performance-research.md) records published examples and their limits.
+
+## Technical results
+
+The count includes completions, incompletions, interceptions, and sacks.
+It excludes scrambles and nullified plays.
+Here, the rookie season means the NFL season of the player's draft.
 
 The baseline uses position group.
 The extended model adds the negative logarithm of overall draft pick.
@@ -58,8 +93,8 @@ Error increases for defensive linemen.
 
 ## Limits
 
-This result concerns opportunity.
-It does not establish elite performance or an added Combine signal.
+This result concerns chances to play.
+It does not establish better performance on each play or an added prediction benefit from a Combine measurement.
 Draft investment, team depth, scheme, and health can affect opportunity.
 
 The source contains 510 players.
