@@ -9,7 +9,7 @@
 .case-table { overflow-x: auto; }
 .case-table th, .case-table td { vertical-align: top; }
 .lab-workspace pre { max-height: 360px; overflow: auto; }
-#download { text-decoration: none; }
+#download { text-decoration: none; color: var(--panel); }
 .library { max-width: 1440px; margin: auto; padding: 50px 5vw 90px; }
 .library h1 { max-width: 900px; font-size: clamp(2.1rem, 4vw, 3.8rem); letter-spacing: -.04em; line-height: 1.08; }
 .library h2 { font-size: 2rem; margin-top: 55px; }
