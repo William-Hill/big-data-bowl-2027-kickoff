@@ -55,7 +55,7 @@ async function join(kind, filenames, segments, chapters) {
 const full = await join("workshop", order.map(kind => `${kind}.mp4`), segments, chapters);
 assert.ok(Math.abs(full.duration_seconds - offset) < 1);
 const selections = [
-  ["opportunity", "plan"], ["opportunity", "check"], ["vertical", "The result"],
+  ["opportunity", "plan"], ["opportunity", "check"], ["opportunity", "review"], ["vertical", "The result"],
   ["interior", "review"], ["pedigree", "review"], ["opportunity", "save"],
 ];
 const promoSegments = [], promoChapters = [], files = [];
