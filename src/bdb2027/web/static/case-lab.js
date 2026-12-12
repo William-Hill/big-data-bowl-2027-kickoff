@@ -56,6 +56,9 @@ function render(value, description) {
     item.append(term, amount); return item;
   }));
   get("comparison-caption").textContent = kind === "pedigree" ? "Candidate identities require review. No performance model ran." : "Keep every planned comparison.";
+  if (kind === "opportunity") {
+    get("comparison-caption").textContent = "Draft pick adds to the position baseline. Forty time and college score add to draft pick and position.";
+  }
   get("comparisons").replaceChildren(...result.comparisons.map(row => {
     const line = document.createElement("tr");
     for (const text of [row.name, row.players, row.error_reduction_percent === null ? "Not calculated" : `${row.error_reduction_percent}%`, row.decision]) {
