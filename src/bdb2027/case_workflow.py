@@ -50,11 +50,16 @@ def execute_case(kind, root, execution_id, fixture, output=OUTPUT, recruiting_so
         report, _ = run_interior_line(root, folder / "calculation")
         result = report["primary"]
         available = result["available"]
+        decision = {"exploratory_support": "Exploratory support", "insufficient_evidence": "Insufficient evidence"}[result["decision"]]
+        headline = "The comparison does not meet the planned criteria."
+        if not available:
+            headline = "The sample cannot support the planned comparison."
+        elif result["decision"] == "exploratory_support":
+            headline = "The comparison meets the exploratory criteria."
+        if result["n"] < report["plan"]["minimum_players"]:
+            decision = "Too few players"
         summary = {
-            "decision": "Too few players" if result["n"] < report["plan"]["minimum_players"] else result["decision"],
-            "headline": "The sample cannot support the planned comparison." if not available else
-                        "The comparison meets the exploratory criteria." if result["decision"] == "exploratory_support" else
-                        "The comparison does not meet the planned criteria.",
+            "decision": decision, "headline": headline,
             "metrics": [["Eligible players", result["n"]], ["Required players", report["plan"]["minimum_players"]],
                         ["Eligible plays", result["plays"]]],
             "interpretation": "The test compares players. Thousands of plays do not create more player examples.",
