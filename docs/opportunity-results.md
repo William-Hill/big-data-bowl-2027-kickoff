@@ -16,6 +16,7 @@ The 11.6% result describes the accuracy of our predictions.
 With position alone, our predictions missed by about 152 recorded pass plays per player, on average.
 With draft position included, that average miss fell to about 134 plays.
 It does not mean that earlier picks played 11.6% more.
+The [Mingo and Dell example](workshop-findings.md) shows how more targets can coexist with less receiving production.
 
 This exploratory result passes all six criteria in the fixed plan.
 The dataset does not include every NFL player or every NFL snap.
