@@ -46,7 +46,9 @@ async function join(kind, filenames, segments, chapters) {
   const duration = probe(file);
   await captions(kind, chapters, duration);
   const receipt = { kind, file, duration_seconds: duration, segments, chapters, sha256: await digest(file),
-    edited_excerpts: kind === "promo", altered_playback_speed: false, audio: false };
+    edited_excerpts: kind === "promo", altered_playback_speed: false, audio: false,
+    assembler_sha256: await digest(fileURLToPath(import.meta.url)),
+    encoder: execFileSync("ffmpeg", ["-version"], { encoding: "utf8" }).split("\n")[0] };
   await writeFile(resolve(output, `${kind}-receipt.json`), JSON.stringify(receipt, null, 2) + "\n");
   return receipt;
 }
@@ -57,6 +59,7 @@ const selections = [
   ["interior", "review"], ["pedigree", "review"], ["opportunity", "save"],
 ];
 const promoSegments = [], promoChapters = [], files = [];
+let promoOffset = 0;
 for (const [index, [kind, label]] of selections.entries()) {
   const chapter = receipts[kind].chapters.find(item => item.label === label || item.text.startsWith(label));
   assert.ok(chapter, `Missing chapter ${kind}: ${label}`);
@@ -64,9 +67,13 @@ for (const [index, [kind, label]] of selections.entries()) {
   execFileSync("ffmpeg", ["-y", "-v", "error", "-ss", String(from), "-i", resolve(output, `${kind}.mp4`),
     "-t", "4", "-an", "-vf", "fps=25,setsar=1", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", resolve(output, filename)]);
   files.push(filename);
-  promoSegments.push({ source: kind, source_sha256: receipts[kind].sha256, source_start_seconds: from, duration_seconds: 4 });
-  promoChapters.push({ seconds: index * 4, text: chapter.text, source: kind });
+  const clipDuration = probe(resolve(output, filename));
+  promoSegments.push({ source: kind, source_sha256: receipts[kind].sha256,
+    requested_source_start_seconds: from, start_seconds: promoOffset, duration_seconds: clipDuration });
+  promoChapters.push({ seconds: promoOffset, text: chapter.text, source: kind });
+  promoOffset += clipDuration;
 }
 const promo = await join("promo", files, promoSegments, promoChapters);
 assert.ok(promo.duration_seconds <= 30);
+assert.ok(Math.abs(promo.duration_seconds - promoOffset) < 0.1);
 console.log(JSON.stringify({ workshop_seconds: full.duration_seconds, promo_seconds: promo.duration_seconds, output }));

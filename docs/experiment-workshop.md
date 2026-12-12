@@ -4,6 +4,9 @@ The workshop teaches attendees to define a metric, check the data, run a fixed c
 The agent helps implement and inspect the work.
 People remain responsible for definitions, interpretation, and review.
 Every football result below is exploratory.
+The recordings repeat existing analyses on the same data.
+The class checks test existing draft classes.
+They do not test a future NFL season.
 
 ## The experiment record
 
@@ -102,7 +105,7 @@ The scripts require Chrome, FFmpeg, and FFprobe.
 They click the real controls and verify the evidence download.
 They preserve normal playback speed.
 The recordings have captions and no audio.
-The promo contains six four-second excerpts.
+The promo contains six excerpts of approximately four seconds each.
 The complete video joins five workshop captures.
 The search ledger appears in the catalog; the recordings do not rerun all 69 comparisons.
 
@@ -112,3 +115,21 @@ The local video folder is `outputs/cases/video/`.
 It contains MP4 files, WebVTT captions, evidence downloads, and recording receipts.
 The receipts record source executions, durations, file hashes, and excerpt positions.
 The videos and private reports remain outside version control.
+
+## Recorded examples
+
+The five captures use source commit `5736428`.
+All five execute new calculations.
+Their receipts report no cached result.
+The clips preserve normal playback speed.
+
+| Clip | Duration | Execution |
+| --- | ---: | --- |
+| Turn speed | 32.96 seconds | `f0fcb2288159f021` |
+| Vertical jump | 114.84 seconds | `5a35b37491cd3a22a6c0` |
+| Draft opportunity | 57.76 seconds | `7bea19a93b3d4bf0a7b60ac15cfd3551` |
+| Guard/center shuttle | 57.32 seconds | `51c05bb4fdd44a90a34904ed502194f6` |
+| Recruiting audit | 56.48 seconds | `11d6504802db418c8d982afdd8836402` |
+
+The complete video lasts 319.36 seconds.
+The promo lasts 23.84 seconds.
