@@ -182,7 +182,7 @@
     const correlation = primary.partial_correlation;
     const validation = primary.validation;
     const fixed = value => Number.isFinite(value) ? value.toFixed(3) : "Unavailable";
-    document.getElementById("result-title").textContent = `The comparison includes ${primary.n} receivers.`;
+    document.getElementById("result-title").textContent = `This exploratory test includes ${primary.n} receivers.`;
     document.getElementById("partial").textContent = fixed(correlation.r);
     document.getElementById("partial-ci").textContent = correlation.interval_95
       ? `95% interval ${fixed(correlation.interval_95[0])} to ${fixed(correlation.interval_95[1])}; n=${primary.n}`
