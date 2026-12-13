@@ -59,6 +59,15 @@ The generic turn detector needs review before this drill supports a turn-based h
 Early acceleration requires a recorded movement start.
 Reacceleration requires a complete one-second window after the turn.
 Incomplete windows produce missing features.
+Both acceleration measurements reject gaps above 0.2 seconds throughout the window.
+
+The December 13 review found that the old check could accept gaps inside a window.
+Commit `0ce275b` corrects that check and adds five regression cases.
+The corrected run retains all 69 candidates, the original split, and the original acceptance criteria.
+The two saved runs are `1e1aa9ca54ef6510` and `0202a474d670aa2b`.
+All 29 evaluable intervals still include zero.
+Neither family selects a candidate.
+The original results remain in the local evidence archive.
 
 The pressure outcome uses explicit TRUE and FALSE flags.
 Missing flags remain missing.

@@ -51,7 +51,7 @@ Run these commands from the repo root:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -e '.[dev,data,analysis,web]'
+.venv/bin/python -m pip install -e '.[dev,data,analysis,research,web,cache]'
 cp .env.example .env
 ```
 
