@@ -1,0 +1,74 @@
+{
+  "purpose": "Four selected source checks. This is not a representative sample or evidence that pedigree predicts NFL performance.",
+  "rating_service": "247Sports Composite",
+  "recruit_type": "HighSchool",
+  "profiles": [
+    {
+      "name": "Jonathan Mingo",
+      "aliases": [],
+      "draft_year": 2023,
+      "recruit_id": "46047181",
+      "recruit_class": 2019,
+      "stars": 4,
+      "rating": 0.9157,
+      "high_school": "Brandon",
+      "first_college": "Ole Miss",
+      "final_college": "Ole Miss",
+      "sources": [
+        "https://247sports.com/player/jonathan-mingo-46047181/high-school-200702/",
+        "https://247sports.com/college/ole-miss/article/four-star-wide-receiver-jonathan-mingo-signs-with-ole-miss-128759357/"
+      ]
+    },
+    {
+      "name": "Tank Dell",
+      "aliases": ["Nathaniel Dell"],
+      "draft_year": 2023,
+      "recruit_id": "46047995",
+      "recruit_class": 2018,
+      "stars": 2,
+      "rating": 0.7792,
+      "high_school": "Mainland",
+      "first_college": "Alabama A&M",
+      "final_college": "Houston",
+      "intermediate_colleges": ["Independence Community College"],
+      "notes": "His later three-star JUCO assessment is a separate recruiting stage.",
+      "sources": [
+        "https://247sports.com/player/nathaniel-dell-46047995/high-school-203231/",
+        "https://www.dynastynerds.com/dynasty-fantasy-football-rookies/2023-rookie-profile-nathaniel-tank-dell-wr/",
+        "https://uhcougars.com/news/2019/12/18/football-houston-signs-15-during-early-signing-period"
+      ]
+    },
+    {
+      "name": "Steve Avila",
+      "aliases": ["Esteban Avila"],
+      "draft_year": 2023,
+      "recruit_id": "88038",
+      "recruit_class": 2018,
+      "stars": 3,
+      "rating": 0.8502,
+      "high_school": "South Grand Prairie",
+      "first_college": "TCU",
+      "final_college": "TCU",
+      "sources": [
+        "https://247sports.com/player/esteban-avila-88038/high-school-164355/",
+        "https://247sports.com/college/oklahoma-state/longformarticle/oklahoma-state-football-how-tcu-horned-frogs-football-projected-starters-rated-as-recruits-195419563/"
+      ]
+    },
+    {
+      "name": "O'Cyrus Torrence",
+      "aliases": [],
+      "draft_year": 2023,
+      "recruit_id": "46037564",
+      "recruit_class": 2019,
+      "stars": 3,
+      "rating": 0.8302,
+      "high_school": "St. Helena Central",
+      "first_college": "Louisiana",
+      "final_college": "Florida",
+      "sources": [
+        "https://www.cbssports.com/nfl/draft/news/ocyrus-torrence-nfl-draft-2023-scouting-report-prospect-ranking-recruiting-profile-more-about-florida-ot/",
+        "https://247sports.com/article/sleeper-recruits-in-the-state-of-louisiana-for-the-2019-recruiting-class-entering-the-2018-football-season-120033324/"
+      ]
+    }
+  ]
+}
