@@ -96,3 +96,13 @@ The example does not invoke a hosted Review, a Bot, or a telemetry collector.
 
 See `cognition-workshop-features.md` for the current primary sources.
 See `web-platform.md` for the commands and recording instructions.
+
+## Follow-up search
+
+The follow-up defined 69 candidate comparisons.
+Twenty-nine had enough players for the recorded split.
+No candidate met the discovery selection rule.
+The workflow did not evaluate the reserved outcomes.
+
+See `hypothesis-search-results.md` for the methods, failed criteria, and reproduction commands.
+Keep the original demonstration. The search does not supply a supported replacement.

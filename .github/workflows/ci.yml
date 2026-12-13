@@ -19,7 +19,7 @@ jobs:
       - name: Install project with all extras
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e '.[dev,data,analysis,web]'
+          python -m pip install -e '.[dev,data,analysis,research,web]'
 
       - name: Write and check synthetic fixture
         run: |
