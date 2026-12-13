@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from bdb2027.study_runner import DEFAULT_OUTPUT, PROJECT_ROOT, read_plan, run_study
+from bdb2027.web.athleticism import athleticism_router
 from bdb2027.web.service import DEFAULT_DRILL, ExperimentDataMissing, ExperimentError, ExperimentService
 
 
@@ -25,6 +26,7 @@ def create_app(data_root=None, log_path=None):
     """Create the web application."""
     app = FastAPI(title="Big Data Bowl 2027 Experiment Bench")
     service = service_for(data_root, log_path)
+    app.include_router(athleticism_router(service.data_root))
 
     @app.exception_handler(ExperimentDataMissing)
     async def missing_data_handler(_request: Request, error: ExperimentDataMissing):
