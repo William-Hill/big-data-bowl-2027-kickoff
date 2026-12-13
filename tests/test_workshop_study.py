@@ -4,6 +4,7 @@ import json
 import math
 from copy import deepcopy
 from itertools import product
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -148,6 +149,9 @@ def study_root(bdb2027_data_root):
         {**plays[0], "play_id": "penalty", "play_nullified_by_penalty": "Y", "separation_at_pass_forward": 99},
         {**plays[0], "play_id": "run", "pass_result": "NA", "separation_at_pass_forward": 99},
         {**plays[0], "play_id": "no-route", "route_ran": "NA", "separation_at_pass_forward": 99},
+        {**plays[0], "play_id": "defense", "possession_team": "B", "separation_at_pass_forward": 99},
+        {**plays[0], "play_id": "no-separation", "separation_at_pass_forward": ""},
+        {**plays[0], "play_id": "penalty-no-route", "play_nullified_by_penalty": "Y", "route_ran": "NA"},
         {**plays[0], "game_id": "preseason", "separation_at_pass_forward": 99},
     ]
     _write_csv(raw / "player_play.csv", list(plays[0]), plays)
@@ -163,7 +167,10 @@ def test_pipeline_excludes_ineligible_plays_and_matches_known_answers(study_root
         assert row["plays"] == 24
         assert row["feature"] == pytest.approx(expected["feature"])
         assert row["separation"] == pytest.approx(expected["separation"])
-    assert diagnostics["excluded_plays"] == {"nullified_or_unknown_penalty": 1, "no_pass_or_recorded_route": 2}
+    assert diagnostics["excluded_plays"] == {
+        "nullified_or_unknown_penalty": 2, "no_pass_or_recorded_route": 2,
+        "not_known_offense": 1, "missing_separation": 1,
+    }
 
 
 @pytest.mark.parametrize("filename,pattern", [("player_play.csv", "Player-play"), ("combine_tracking.csv", "Tracking frame")])
@@ -201,6 +208,48 @@ def test_plan_change_creates_a_new_run(study_root, tmp_path):
     second = run_study(study_root, tmp_path / "results", path)
     assert first["run_id"] != second["run_id"]
     assert second["primary"]["n"] == 0
+
+
+@pytest.mark.parametrize("contents", ['{"partial":', "null", "{}"])
+def test_invalid_cached_report_is_replaced(study_root, tmp_path, contents):
+    output = tmp_path / "results"
+    first = run_study(study_root, output)
+    path = output / first["run_id"] / "report.json"
+    path.write_text(contents)
+    recovered = run_study(study_root, output)
+    assert recovered["cache_hit"] is False
+    assert recovered["primary"] == first["primary"]
+    assert json.loads(path.read_text()) == recovered
+    assert run_study(study_root, output)["cache_hit"] is True
+
+
+@pytest.mark.parametrize("contents", [None, "{", "{}", '{"status":"confirmatory"}'])
+def test_invalid_plan_returns_a_readable_api_error(study_root, tmp_path, monkeypatch, contents):
+    import bdb2027.web.app as web_app
+
+    path = tmp_path / "invalid-plan.json"
+    if contents is not None:
+        path.write_text(contents)
+    monkeypatch.setattr(web_app, "read_plan", lambda: read_plan(path))
+    client = TestClient(create_app(str(study_root)), raise_server_exceptions=False)
+    response = client.get("/api/study/plan")
+    assert response.status_code == 400
+    assert "study plan" in response.json()["detail"]
+
+
+def test_failed_report_publish_keeps_the_previous_file(tmp_path, monkeypatch):
+    import bdb2027.study_runner as runner
+
+    path = tmp_path / "report.json"
+    path.write_text('{"previous": true}')
+    def reject_publish(_source, _destination):
+        assert json.loads(path.read_text()) == {"previous": True}
+        raise OSError("The publication failed.")
+    monkeypatch.setattr(Path, "replace", reject_publish)
+    with pytest.raises(OSError, match="publication failed"):
+        runner._write_json(path, {"new": True})
+    assert json.loads(path.read_text()) == {"previous": True}
+    assert list(tmp_path.iterdir()) == [path]
 
 
 def test_stale_process_cannot_claim_new_source_fingerprints(study_root, tmp_path, monkeypatch):
