@@ -13,6 +13,9 @@ You will save the evidence that explains the decision.
 
 Can missing pose observations hide a movement peak?
 
+A player's hips can move sideways during a repetition.
+A gap in the observations can hide the largest movement.
+
 We use 24 fictional players.
 Each player has one constructed repetition.
 Each repetition has six versions.
@@ -61,6 +64,12 @@ In real data, we do not know what the missing frames contain.
 These results describe constructed fixtures.
 They do not estimate error rates in competition data.
 They do not support a confidence interval for football players.
+
+This image shows the first fictional repetition.
+Its known peak is 0.570.
+Its naive peak is 0.423.
+
+![The complete synthetic reference and the observations with absent peak frames.](images/pose-gap.png)
 
 ## Run the lesson
 
@@ -129,6 +138,22 @@ The browser also exports aggregate evidence.
 The evidence includes one fictional repetition for the graph.
 The local recording contains the actual platform actions.
 It has captions and no audio.
+
+## Record the lesson
+
+Start the Bench before you record.
+Set `BENCH_URL` to its address.
+
+```sh
+BENCH_URL=http://127.0.0.1:8010 node scripts/video/record-cases.mjs pose
+node scripts/video/preview-pose.mjs
+```
+
+The full capture lasts 72.60 seconds in the verified run.
+The preview lasts 25.00 seconds.
+Both keep normal playback speed.
+The files remain in `outputs/cases/video/`.
+The receipts contain hashes and the source execution.
 
 ## Transfer the lesson to the competition
 
