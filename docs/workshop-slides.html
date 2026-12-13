@@ -22,6 +22,8 @@
   .video-slide { padding: 35px 55px; }
   .video-slide h2 { margin-bottom: 16px; }
   #athleticism-demo { max-height: 58vh; }
+  .case-overview p, .case-overview a { font-size: 54px; }
+  #cases-demo { max-height: 570px; }
   nav { position: fixed; bottom: 12px; left: 20px; right: 20px; display: flex; justify-content: space-between; }
   nav button { background: #132b3f; color: white; border: 1px solid #7b8d9a; padding: 8px 14px; cursor: pointer; }
   #notes { position: fixed; inset: 10%; background: #fff; color: #15212b; padding: 35px; overflow-y: auto; z-index: 2; }
@@ -58,6 +60,19 @@
     <p class="flow">Invoke bdb-experiment.</p>
     <p>The code enforces the data checks.</p>
   </section>
+  <section class="slide case-overview">
+    <h2>Exploratory results need different checks.</h2>
+    <p>Earlier picks got more chances (328 players).</p>
+    <p>Vertical jump fails the criteria (52 receivers).</p>
+    <p>The 18 guards and centers are too few.</p>
+    <p>Two of four checked profiles have conflicts.</p>
+    <p><a href="/experiment-library.html" target="_blank" rel="noopener">Open the experiments and evidence.</a></p>
+  </section>
+  <section class="slide video-slide case-overview">
+    <h2>Follow the question through the platform.</h2>
+    <video id="cases-demo" controls muted playsinline preload="metadata" src="/api/cases/video/promo"></video>
+    <p><a href="/experiment-library.html#recordings" target="_blank" rel="noopener">Watch the complete workshop recordings.</a></p>
+  </section>
   <section class="slide">
     <h2>Define the data before the calculation.</h2>
     <p>Tracking frames become drill attempts. Eligible NFL plays become one outcome per player.</p>
@@ -80,8 +95,8 @@
     <p>Inspect the exclusions, validation errors, and detected turn. Download the evidence.</p>
   </section>
   <section class="slide video-slide">
-    <h2>A recorded run on competition data</h2>
-    <video id="demo" controls muted playsinline preload="metadata" src="/api/study/video"></video>
+    <h2>The platform compares the same receivers.</h2>
+    <video id="demo" controls muted playsinline preload="metadata" src="/api/cases/video/turn"></video>
   </section>
   <section class="slide">
     <h2 id="result-title">Load the fixed experiment.</h2>
@@ -131,7 +146,8 @@
   <p><a href="https://devin.ai/ai-data-analyst-2">Cognition's AI analyst guide</a> ·
      <a href="https://devin.ai/customers/angellist">AngelList migration and reconciliation</a></p>
   <p>The local example invokes the repository Skill. It does not claim a hosted Review, a Bot, or an OpenTelemetry collector run.</p>
-  <p>Results load from the current fixed study. The recording has its own run ID in outputs/workshop/video-receipt.json.</p>
+  <p>Results load from the current fixed study. Each new recording keeps its receipt under outputs/cases/video.</p>
+  <p>The historical search did not select a candidate. The pedigree example audits sources; it does not test NFL performance.</p>
   <p id="source-run"></p>
   <p>The earlier workshop deck remains in outputs/workshop/before-workflow-update.html. The event host deck is separate.</p>
 </aside>
