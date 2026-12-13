@@ -89,6 +89,7 @@ def test_study_preserves_paired_conditions_and_reproduces_inputs(tmp_path):
     assert first["comparisons"] == second["comparisons"]
     assert first["manifest"]["input_sha256"] == second["manifest"]["input_sha256"]
     assert first["manifest"]["input_sha256"]["synthetic-inputs.jsonl"] == _digest(first_path / "synthetic-inputs.jsonl")
+    assert first["manifest"]["plan_file_sha256"] == _digest(first_path / "plan.json")
     groups = {row["condition"]: row for row in first["comparisons"]}
     assert groups["complete"]["accepted"] == 24
     assert groups["complete"]["maximum_absolute_error"] < 1e-12

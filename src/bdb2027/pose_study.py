@@ -138,7 +138,7 @@ def run_pose_study(output, plan_path=PLAN):
             "--plan", str((output / "plan.json").resolve()),
         ]),
     }
-    _write_json(output / "plan.json", plan)
+    (output / "plan.json").write_bytes(plan_bytes)
     _write_json(output / "report.json", report)
     return report
 
