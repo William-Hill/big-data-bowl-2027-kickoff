@@ -30,8 +30,8 @@
   "feature_definitions": {
     "top_speed": "Maximum speed across every attempt with at least ten valid frames. A turn is not required.",
     "speed_at_turn": "Speed at the starter detector's largest smoothed heading-rate peak.",
-    "speed_gain_after_turn": "Maximum speed within one second after the detected turn minus turn speed. Require the complete one-second window.",
-    "early_speed_gain": "Speed one second after the first frame at or above 1 yd/s minus speed at that frame. Require a preceding slower frame and a complete window. Interpolate across gaps no larger than 0.2 seconds."
+    "speed_gain_after_turn": "Maximum speed within one second after the detected turn minus turn speed. Require the complete one-second window with no gap above 0.2 seconds.",
+    "early_speed_gain": "Speed one second after the first frame at or above 1 yd/s minus speed at that frame. Require a preceding slower frame and a complete window with no gap above 0.2 seconds. Interpolate the endpoint."
   },
   "selection": "Use discovery players only. Require a positive adjusted association and at least 5% lower leave-one-player-out MAE. Select the largest relative MAE improvement. Break ties by candidate ID. Validate only that candidate.",
   "multiplicity": "Report Benjamini-Yekutieli adjusted discovery p values across the full planned family. These describe the search and do not replace validation.",
