@@ -96,8 +96,12 @@ try {
   await caption(supported ? "The result meets the exploratory criteria." : "The result does not meet the planned criteria.", mode === "full" ? 9 : 3);
   if (mode === "full") {
     const sensitivity = report.sensitivity;
-    const change = Math.abs(100 * sensitivity.relative_improvement).toFixed(1);
-    await caption(`The stricter route threshold ${sensitivity.relative_improvement >= 0 ? "reduces" : "increases"} error by ${change}%.`, 7);
+    if (sensitivity.available) {
+      const change = Math.abs(100 * sensitivity.relative_improvement).toFixed(1);
+      await caption(`The stricter route threshold ${sensitivity.relative_improvement >= 0 ? "reduces" : "increases"} error by ${change}%.`, 7);
+    } else {
+      await caption(`The stricter threshold has ${sensitivity.n} eligible players. ${sensitivity.reason}`, 7);
+    }
     await page.locator("#review-limits summary").click();
     await page.locator("#review-limit-list").scrollIntoViewIfNeeded();
     await caption("Quarterback play, route context, and incomplete coverage limit the claim.", 9);

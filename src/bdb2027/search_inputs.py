@@ -10,6 +10,7 @@ from bdb2027.tracking import iterate_combine_tracking_rows
 DL_POSITIONS = {"DE", "DT", "NT", "OLB"}
 GROUP_POSITIONS = {"DL": DL_POSITIONS, "WR": {"WR"}, "OL": {"T", "G", "C"}}
 FEATURE_NAMES = ("top_speed", "early_speed_gain", "speed_at_turn", "speed_gain_after_turn")
+MAX_FRAME_GAP_SECONDS = 0.200001
 
 
 def candidate_family(plan):
@@ -42,11 +43,21 @@ def _speed_at(frames, instant):
     for left, right in zip(frames, frames[1:], strict=False):
         if left["time"] <= instant <= right["time"]:
             gap = right["time"] - left["time"]
-            if not 0 < gap <= 0.200001:
+            if not 0 < gap <= MAX_FRAME_GAP_SECONDS:
                 return None
             fraction = (instant - left["time"]) / gap
             return left["speed"] + fraction * (right["speed"] - left["speed"])
     return None
+
+
+def _complete_window(frames, start, end):
+    if frames[0]["time"] > start or frames[-1]["time"] < end:
+        return False
+    return all(
+        0 < right["time"] - left["time"] <= MAX_FRAME_GAP_SECONDS
+        for left, right in zip(frames, frames[1:], strict=False)
+        if left["time"] < end and right["time"] > start
+    )
 
 
 def movement_features(frames):
@@ -57,12 +68,14 @@ def movement_features(frames):
     result["top_speed"] = max(frame["speed"] for frame in frames)
     start = movement_start_index(frames)
     if start is not None and start > 0:
-        speed = _speed_at(frames, frames[start]["time"] + 1)
-        if speed is not None:
-            result["early_speed_gain"] = speed - frames[start]["speed"]
+        instant = frames[start]["time"]
+        if _complete_window(frames, instant, instant + 1):
+            speed = _speed_at(frames, instant + 1)
+            if speed is not None:
+                result["early_speed_gain"] = speed - frames[start]["speed"]
     phase = phase_summary(frames)
     result["speed_at_turn"] = phase["speed_at_turn"]
-    if phase["valid"] and frames[-1]["time"] >= phase["turn_time"] + 1:
+    if phase["valid"] and _complete_window(frames, phase["turn_time"], phase["turn_time"] + 1):
         result["speed_gain_after_turn"] = phase["speed_gain_after_turn"]
     return result
 

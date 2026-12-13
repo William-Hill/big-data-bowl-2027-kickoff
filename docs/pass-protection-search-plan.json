@@ -30,8 +30,8 @@
   "outcome": "One minus the fraction of pressure_allowed TRUE flags. Use regular-season, non-nullified offensive pass rows with a known TRUE or FALSE flag. Exclude missing flags.",
   "feature_definitions": {
     "top_speed": "Maximum speed across an attempt with at least ten valid frames. A turn is not required.",
-    "early_speed_gain": "Speed gain during the complete first second after recorded movement onset. Require a preceding slower frame.",
-    "speed_gain_after_turn": "Speed gain within the complete second after the starter detector's heading-rate peak."
+    "early_speed_gain": "Speed gain during the complete first second after recorded movement onset. Require a preceding slower frame and no gap above 0.2 seconds.",
+    "speed_gain_after_turn": "Speed gain within the complete second after the starter detector's heading-rate peak. Require no gap above 0.2 seconds."
   },
   "selection": "Use discovery players only. Require a positive adjusted association and at least 5% lower leave-one-player-out MAE. Select the largest relative improvement. Break ties by candidate ID.",
   "multiplicity": "Count all 69 planned candidates in the BY correction. Assign conservative p values of one to the previous 60 tests.",
