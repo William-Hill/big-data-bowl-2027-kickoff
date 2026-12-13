@@ -1,3 +1,6 @@
+#pose-example { margin: 24px 0; padding: 20px; background: #f4f7f2; border: 1px solid #aebcae; border-radius: 8px; }
+#pose-example figcaption { font-weight: 700; font-size: 1.2rem; }
+#pose-chart { display: block; width: 100%; height: auto; }
 .lab-nav select { width: 100%; margin: 12px 0 22px; padding: 12px 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
 .case-rule { border-left: 3px solid var(--accent); padding: 15px 20px; background: var(--panel); }
 .case-metrics { display: flex; flex-wrap: wrap; gap: 22px 55px; padding: 24px 0; margin: 24px 0; border-block: 1px solid var(--line); }

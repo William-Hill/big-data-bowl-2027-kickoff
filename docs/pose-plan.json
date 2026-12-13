@@ -1,0 +1,31 @@
+{
+  "id": "synthetic-pose-windows-v1",
+  "status": "synthetic demonstration; exploratory teaching example",
+  "question": "Can incomplete pose data hide a movement peak?",
+  "prior_exposure": "This fixture deliberately removes known peaks. It demonstrates a failure mode; it is not a search for a football finding.",
+  "population": "24 fictional players, one constructed repetition each, with six paired versions of every repetition.",
+  "players": 24,
+  "seed": 20261213,
+  "fps": 60,
+  "duration_seconds": 1,
+  "primary_gap_radius_frames": 4,
+  "sensitivity_gap_radius_frames": 8,
+  "conditions": ["complete", "peak_frames_missing", "peak_joint_missing", "early_frames_missing", "endpoint_missing", "wider_peak_gap"],
+  "metric": "Maximum absolute lateral pelvis displacement from the midpoint of the feet, divided by lateral foot spacing.",
+  "units": "Synthetic coordinates are meters. The normalized metric is dimensionless.",
+  "baseline": "The naive calculation skips missing joints and takes the largest remaining value.",
+  "guard": "Publish a peak only when both endpoints, every required joint, positive foot spacing, and frame continuity pass.",
+  "maximum_gap_intervals": 1.5,
+  "decision": "The counterexample passes if every primary peak-gap version understates its known peak, complete versions recover their peaks, and the guard rejects every incomplete version.",
+  "control": "Remove frames 3 through 11. The peak remains visible, but the incomplete window must still fail.",
+  "sensitivity": "Remove eight frames on each side of the peak, plus the peak frame. Retain the primary result.",
+  "checks": ["Known geometric answer", "Missing joint", "Internal frame gap", "Missing endpoint", "Duplicate frame", "Invalid coordinates", "Zero foot spacing"],
+  "uncertainty": "These are deterministic fixtures, not a random sample of football players. Do not report a confidence interval or a football effect.",
+  "limits": [
+    "Pelvis displacement is a geometric proxy. It does not establish balance, technique quality, or future NFL performance.",
+    "The fixture uses three joints. It does not reproduce the unreleased 133-point competition schema.",
+    "Gaps are injected deliberately. The result does not estimate missing-data frequency in competition film.",
+    "A complete window can still contain inaccurate pose estimates. Confidence, occlusion, camera calibration, and football review remain necessary.",
+    "The guard abstains on incomplete windows. It does not reconstruct the missing motion."
+  ]
+}

@@ -6,8 +6,8 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-Case = Literal["opportunity", "interior", "pedigree"]
-Video = Literal["opportunity", "interior", "pedigree", "vertical", "turn", "promo", "workshop"]
+Case = Literal["opportunity", "interior", "pedigree", "pose"]
+Video = Literal["opportunity", "interior", "pedigree", "pose", "pose-preview", "vertical", "turn", "promo", "workshop"]
 
 
 def cases_router(data_root):

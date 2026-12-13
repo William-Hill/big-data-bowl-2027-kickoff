@@ -63,6 +63,11 @@ General agent reliability needs separate repeated tasks and independently verifi
 9. Explain what each result permits you to claim.
 
 The three new case pages require synthetic checks before real execution.
+
+The [pose lesson](pose-lesson.md) adds a separate synthetic example.
+Open `/case-lab.html?case=pose` to test incomplete measurement windows.
+It uses 24 fictional players and contains no competition data.
+
 Each execution recalculates the result.
 The browser receives aggregate evidence.
 Private local files retain player rows and predictions.

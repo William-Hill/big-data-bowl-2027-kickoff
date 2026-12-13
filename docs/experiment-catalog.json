@@ -18,6 +18,22 @@
     {"name": "Pedigree source audit", "hypothesis": "Future question: do school and recruiting history add prediction value?", "analysis": "Audit identities and assessment stages before a performance test.", "sample": "510 NFL players; 47,984 recruiting rows; four selected source checks.", "result": "403 single candidates, 49 multiple candidates, 58 unmatched. Two pilot profiles have source conflicts.", "lesson": "Keep high-school, junior-college, and transfer assessments separate. No performance hypothesis was tested.", "link": "/case-lab.html?case=pedigree"}
   ],
   "cases": {
+    "pose": {
+      "title": "Can incomplete pose data hide a movement peak?",
+      "kind": "Synthetic demonstration; no football finding",
+      "synthetic": true,
+      "comparison_metric_label": "Mean peak understatement",
+      "comparison_caption": "Each row uses the same 24 fictional players. The guard abstains on incomplete windows; it does not repair them.",
+      "population": "24 fictional players. One repetition each, with six paired versions of the same motion.",
+      "outcome": "Peak lateral pelvis displacement from the midpoint of the feet, divided by foot spacing.",
+      "baseline": "A naive peak that skips missing measurements versus a guard that requires a complete window.",
+      "contract": "Use three synthetic joints in meters at 60 Hz. Preserve missing joints. Reject duplicates, missing endpoints, and gaps above 1.5 frame intervals.",
+      "analysis": "Generate and save the fixed inputs. Remove frames around the peak. Keep the complete reference, early-gap control, missing-joint case, endpoint case, and wider-gap sensitivity.",
+      "decision": "Require all complete peaks to match known answers and every incomplete window to fail the guard. No NFL inference is permitted.",
+      "module": "bdb2027.pose_study",
+      "limits": ["Pelvis displacement does not establish balance or technique quality.", "The three-joint fixture does not reproduce the competition schema.", "The guard abstains. It does not recover missing motion. A complete window can still contain inaccurate poses."],
+      "plan_file": "pose-plan.json"
+    },
     "opportunity": {
       "title": "Do earlier picks get more chances to play?",
       "kind": "Exploratory experiment",

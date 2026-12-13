@@ -10,7 +10,7 @@ COPY src ./src
 COPY scripts ./scripts
 COPY docs/workshop-analysis-plan.json docs/athleticism-plan.json \
      docs/opportunity-plan.json docs/interior-line-plan.json \
-     docs/pedigree-pilot.json docs/experiment-catalog.json \
+     docs/pedigree-pilot.json docs/experiment-catalog.json docs/pose-plan.json \
      docs/workshop-slides.html ./docs/
 
 RUN pip install --no-cache-dir '.[web,research,cache]'

@@ -7,11 +7,11 @@
   <link rel="stylesheet" href="/case-lab.css">
 </head>
 <body>
-  <header class="lab-header"><a href="/experiment-library.html">Experiment Bench / Workshop</a><span>Real calculations · Exploratory evidence</span></header>
+  <header class="lab-header"><a href="/experiment-library.html">Experiment Bench / Workshop</a><span id="data-scope">Real calculations · Exploratory evidence</span></header>
   <main class="lab">
     <aside class="lab-nav">
       <label for="case-choice">Choose the question.</label>
-      <select id="case-choice"><option value="opportunity">Draft position and chances</option><option value="interior">Shuttle time and pressure</option><option value="pedigree">Recruiting source audit</option></select>
+      <select id="case-choice"><option value="opportunity">Draft position and chances</option><option value="interior">Shuttle time and pressure</option><option value="pedigree">Recruiting source audit</option><option value="pose">Synthetic pose windows</option></select>
       <h1>Make the evidence inspectable.</h1>
       <p>Define the football question. Check the data. Keep the result.</p>
       <nav aria-label="Experiment stages">
@@ -51,7 +51,14 @@
       <section data-panel="3" hidden>
         <p id="result-decision" class="eyebrow"></p><h2 id="result-headline"></h2>
         <dl id="metrics" class="case-metrics"></dl><p class="lab-lead" id="interpretation"></p>
-        <div class="case-table"><table><caption id="comparison-caption"></caption><thead><tr><th>Comparison</th><th>Players</th><th>Lower error</th><th>Decision</th></tr></thead><tbody id="comparisons"></tbody></table></div>
+        <figure id="pose-example" hidden>
+          <figcaption>One fictional repetition shows what disappears.</figcaption>
+          <p>Blue shows the complete reference. Orange shows the remaining measurements.</p>
+          <svg id="pose-chart" viewBox="0 0 720 280" role="img" aria-label="Complete and incomplete synthetic pelvis displacement over one second"></svg>
+          <p id="pose-example-values"></p>
+          <p>This geometry does not measure a player's balance or skill.</p>
+        </figure>
+        <div class="case-table"><table><caption id="comparison-caption"></caption><thead><tr><th>Comparison</th><th>Players</th><th id="comparison-metric">Lower error</th><th>Decision</th></tr></thead><tbody id="comparisons"></tbody></table></div>
         <details><summary>Inspect the exclusions and statistical evidence.</summary><pre id="diagnostics"></pre><pre id="statistics"></pre></details>
         <h3>Keep the limits with the claim.</h3><ul id="limits"></ul>
         <button class="lab-primary" id="review">Continue to the evidence record</button>
@@ -66,6 +73,6 @@
       </section>
     </div>
   </main>
-  <script src="/case-lab.js" defer></script>
+  <script src="/case-lab.js" type="module"></script>
 </body>
 </html>

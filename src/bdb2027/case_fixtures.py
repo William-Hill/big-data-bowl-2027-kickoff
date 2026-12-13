@@ -13,6 +13,9 @@ from bdb2027.pedigree import audit_pedigree
 
 def check_case_fixture(kind):
     """Run the selected calculation on known inputs and an explicit error case."""
+    if kind == "pose":
+        from bdb2027.pose_measurement import check_pose_fixture
+        return check_pose_fixture()
     with TemporaryDirectory(prefix="bdb-case-") as directory:
         root = Path(directory)
         if kind == "pedigree":
