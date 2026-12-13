@@ -5,9 +5,17 @@ const interval = values => values ? `95% interval ${number(values[0])} to ${numb
 
 async function request(url, options) {
   const response = await fetch(url, options);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.detail || "The experiment failed.");
-  return body;
+  if (!response.ok) {
+    let detail = `The experiment failed (HTTP ${response.status}).`;
+    try {
+      const body = await response.json();
+      if (typeof body.detail === "string" && body.detail) detail = body.detail;
+    } catch {
+      // A proxy can return an HTML or plain-text error.
+    }
+    throw new Error(detail);
+  }
+  return response.json();
 }
 
 async function loadPlan() {
