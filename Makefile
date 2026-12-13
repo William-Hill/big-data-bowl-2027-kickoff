@@ -3,7 +3,7 @@
 setup:
 	python3 -m venv .venv
 	.venv/bin/python -m pip install --upgrade pip
-	.venv/bin/python -m pip install -e '.[dev,data,analysis,web]'
+	.venv/bin/python -m pip install -e '.[dev,data,analysis,research,web,cache]'
 
 fixture:
 	.venv/bin/python scripts/write_fixture_data.py --data-root data/fixture

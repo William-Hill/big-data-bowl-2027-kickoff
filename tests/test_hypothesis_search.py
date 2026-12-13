@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from scipy.stats import false_discovery_control
 
+from bdb2027.drill_phases import group_attempt_frames
 from bdb2027.search_inputs import build_search_inputs, candidate_family, movement_features
 from bdb2027.search_runner import DEFAULT_SEARCH_PLAN, discover, validate
 from bdb2027.search_statistics import player_partition, select_candidate, validate_candidate
@@ -177,6 +178,36 @@ def test_a_late_turn_has_no_complete_reacceleration_window():
     result = movement_features(frames)
     assert result["speed_at_turn"] is not None
     assert result["speed_gain_after_turn"] is None
+
+
+@pytest.mark.parametrize("missing_speed", [False, True])
+@pytest.mark.parametrize("gap", [range(11, 16), range(11, 20)])
+def test_reacceleration_rejects_gaps_inside_and_across_the_window(missing_speed, gap):
+    rows = [
+        {"nfl_id": "fixture", "event_id": "1", "drill_name": "cut", "attempt": "1",
+         "time": index / 10, "s": 0.5 if index == 0 else 2 + index * 0.2,
+         "dir": 0 if index < 8 else 90, "x": index / 10, "y": 0}
+        for index in range(21)
+    ]
+    complete = movement_features(next(iter(group_attempt_frames(rows).values())))
+    assert complete["speed_gain_after_turn"] == pytest.approx(2)
+    broken = [dict(row, s=None) if index in gap else row for index, row in enumerate(rows)]
+    if not missing_speed:
+        broken = [row for row in broken if row["s"] is not None]
+    measured = movement_features(next(iter(group_attempt_frames(broken).values())))
+    assert measured["speed_at_turn"] == complete["speed_at_turn"]
+    assert measured["top_speed"] == complete["top_speed"]
+    assert measured["speed_gain_after_turn"] is None
+
+
+def test_early_gain_rejects_an_internal_gap_despite_a_recorded_endpoint():
+    frames = _frames()
+    frames[4]["time"] = 0.8
+    frames[5]["time"] = 0.82
+    frames[6]["time"] = 0.84
+    frames[7]["time"] = 0.86
+    frames[8]["time"] = 0.88
+    assert movement_features(frames)["early_speed_gain"] is None
 
 
 def _write(path, rows):
