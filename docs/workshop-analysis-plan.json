@@ -1,0 +1,38 @@
+{
+  "id": "comeback-turn-speed-v1",
+  "status": "exploratory",
+  "question": "Does speed at the detected turn add information about NFL separation beyond forty-yard time?",
+  "prior_exposure": "Six route drills were inspected earlier, including this drill. This is not preregistered or confirmatory evidence.",
+  "drill": "COMEBACK_ROUTE_RIGHT",
+  "feature": "mean_speed_at_turn",
+  "position": "WR",
+  "seasons": [2023, 2024, 2025],
+  "minimum_plays": 20,
+  "sensitivity_minimum_plays": 50,
+  "minimum_players": 20,
+  "prediction": "The partial correlation is positive, and adding turn speed reduces leave-one-player-out mean absolute error.",
+  "outcome": "Mean separation_at_pass_forward in yards across regular-season, non-nullified offensive pass rows with a recorded route and finite separation.",
+  "feature_definition": "Mean speed at the largest smoothed heading-rate peak across valid Combine attempts, using the existing starter detector.",
+  "baseline": "Ordinary least squares with an intercept and forty time in seconds.",
+  "extended_model": "The baseline plus mean speed at the detected turn in yards per second.",
+  "validation": "Leave one player out. Fit both models on the remaining players and predict the excluded player.",
+  "uncertainty": "Approximate Fisher-z 95% interval for partial correlation, controlling one variable. Prediction errors are descriptive diagnostics.",
+  "decision": "Support requires at least 20 complete players, a positive partial-correlation interval, and lower extended-model validation error. Otherwise report insufficient evidence.",
+  "checks": [
+    "Reject duplicate or missing player, game, player-play, and selected tracking-frame keys.",
+    "Use identical eligible players for both models and all displayed correlations.",
+    "Reject negative separation, non-positive forty times, and non-finite source measurements.",
+    "Report each exclusion and the count of valid turn attempts.",
+    "Inspect the first valid attempt by sorted key and retain its phase measurements.",
+    "Repeat with at least 50 eligible plays without choosing the better result.",
+    "Save input hashes, source hashes, plan hash, code revision, configuration, and results."
+  ],
+  "limitations": [
+    "The generic heading-rate detector may identify a movement other than the intended route break.",
+    "NFL route assignments, coverage, and quarterback timing remain uncontrolled.",
+    "The outcome averages many NFL route types; it does not isolate NFL comeback routes.",
+    "Players have unequal opportunity counts and incomplete Combine measurements.",
+    "Validation reuses an already explored dataset and is not an untouched holdout.",
+    "The analysis measures association and exploratory prediction, not causation."
+  ]
+}

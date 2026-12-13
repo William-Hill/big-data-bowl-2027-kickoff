@@ -28,6 +28,10 @@ Open `http://localhost:8000`.
 | `GET /api/status` | Report data availability |
 | `GET /api/options` | List drills, features, outcomes, and filters |
 | `GET /api/experiment` | Run one first-link experiment |
+| `GET /api/study/plan` | Read the fixed exploratory workshop plan |
+| `POST /api/study/run` | Execute the checked same-player comparison |
+| `GET /workshop` | Show the workshop deck with results from the study |
+| `GET /api/study/video` | Stream the locally recorded demo, if present |
 
 Example:
 
@@ -75,3 +79,48 @@ Use this sequence in the workshop:
 7. Ask what evidence would falsify the claim.
 
 The interface is an experiment bench. It is not a final competition model.
+
+## Reproducible workshop example
+
+The `/study.html` page uses `docs/workshop-analysis-plan.json`.
+It compares forty-only and forty-plus-turn-speed models on the same receivers.
+The CLI and the page call `bdb2027.study_runner.run_study`.
+
+```sh
+.venv/bin/python -m pytest tests/test_workshop_study.py -q
+BDB2027_DATA_ROOT=/absolute/path/to/accepted-competition-data \
+  .venv/bin/uvicorn bdb2027.web.app:app --host 127.0.0.1 --port 8003
+```
+
+Open `http://127.0.0.1:8003/study.html` for the experiment.
+Open `http://127.0.0.1:8003/workshop` for the deck.
+The deck loads computed results from the local study endpoint.
+It requires the server; the recorded video supplies a local fallback for the demonstration.
+
+Each run saves its plan, input hashes, source hashes, cohort, diagnostics, and report under `outputs/workshop/<run_id>/`.
+These files stay outside git.
+The cache key includes the plan, data, Python version, source files, and git revision.
+Restart the server after a Python source change; a stale process refuses a new study.
+
+The regular starter fixture supports the original exploration Bench.
+The checked receiver study also requires `route_ran`; an incomplete schema fails explicitly.
+Its tests create a complete synthetic receiver cohort with known answers.
+
+Use competition data only after accepting the Kaggle rules.
+Keep this server on loopback for local presentations.
+This app has no authentication for remote access.
+Do not add real data, recordings, or player-level reports to a public deployment.
+
+## Record the example
+
+The recorder requires Google Chrome, FFmpeg, and its locked Playwright dependency.
+
+```sh
+npm ci --prefix scripts/video
+node scripts/video/record.mjs
+```
+
+It checks the rendered result and the downloaded report before it saves `outputs/workshop/demo.mp4`.
+The recording must be at most 30 seconds.
+Its receipt records the run ID, duration, and video hash.
+The recording uses a cached run and shows that status on screen.

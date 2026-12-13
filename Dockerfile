@@ -8,6 +8,7 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
 COPY scripts ./scripts
+COPY docs/workshop-analysis-plan.json docs/workshop-slides.html ./docs/
 
 RUN pip install --no-cache-dir '.[web]'
 RUN python scripts/write_fixture_data.py --data-root data/fixture
