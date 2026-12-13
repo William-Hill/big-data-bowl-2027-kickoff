@@ -9,6 +9,7 @@ import sys
 import threading
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from bdb2027.files import (
     COMBINE_RESULTS_RELATIVE_PATH,
@@ -91,7 +92,16 @@ def study_manifest(data_root, plan, plan_path, extra_sources=()):
 
 
 def _write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    text = json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    temporary = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(text)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def _result_text(result):
@@ -148,7 +158,13 @@ def run_study(data_root, output_root=DEFAULT_OUTPUT, plan_path=DEFAULT_PLAN):
         destination = Path(output_root) / run_id
         report_file = destination / "report.json"
         if report_file.is_file():
-            return {**json.loads(report_file.read_text()), "cache_hit": True}
+            cached = None
+            try:
+                cached = json.loads(report_file.read_text())
+            except (json.JSONDecodeError, UnicodeDecodeError, FileNotFoundError):
+                pass
+            if isinstance(cached, dict) and cached.get("run_id") == run_id and cached.get("manifest") == manifest:
+                return {**cached, "cache_hit": True}
         rows, diagnostics = build_cohort(data_root, plan)
         primary = compare_players(rows, plan["minimum_plays"], plan["minimum_players"])
         sensitivity = compare_players(rows, plan["sensitivity_minimum_plays"], plan["minimum_players"])

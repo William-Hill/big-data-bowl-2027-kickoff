@@ -44,7 +44,10 @@ def create_app(data_root=None, log_path=None):
 
     @app.get("/api/study/plan")
     def study_plan():
-        return read_plan()
+        try:
+            return read_plan()
+        except (ValueError, KeyError, FileNotFoundError) as error:
+            raise ExperimentError(f"The study plan could not load: {error}") from error
 
     @app.get("/workshop")
     def workshop_deck():
