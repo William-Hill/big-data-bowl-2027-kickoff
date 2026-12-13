@@ -1,3 +1,5 @@
+import { renderPoseExample } from "./pose-plot.js";
+
 const get = id => document.getElementById(id);
 let kind = new URLSearchParams(location.search).get("case") || "opportunity";
 let token = null, report = null, reached = 0, current = 0;
@@ -20,9 +22,12 @@ function list(id, values) {
 }
 async function request(path, method = "GET") {
   const response = await fetch(path, { method });
-  const value = await response.json();
-  if (!response.ok) throw new Error(typeof value.detail === "string" ? value.detail : JSON.stringify(value.detail));
-  return value;
+  if (!response.ok) {
+    let detail;
+    try { detail = (await response.json())?.detail; } catch { /* Keep the HTTP status for non-JSON errors. */ }
+    throw new Error(typeof detail === "string" && detail ? detail : `Request failed (HTTP ${response.status}).`);
+  }
+  return response.json();
 }
 async function busy(button, work) {
   button.disabled = true;
@@ -59,9 +64,13 @@ function render(value, description) {
   if (kind === "opportunity") {
     get("comparison-caption").textContent = "Draft pick adds to the position baseline. Forty time and college score add to draft pick and position.";
   }
+  if (description.comparison_caption) get("comparison-caption").textContent = description.comparison_caption;
+  get("comparison-metric").textContent = description.comparison_metric_label || "Lower error";
+  renderPoseExample(result.example);
   get("comparisons").replaceChildren(...result.comparisons.map(row => {
     const line = document.createElement("tr");
-    for (const text of [row.name, row.players, row.error_reduction_percent === null ? "Not calculated" : `${row.error_reduction_percent}%`, row.decision]) {
+    const metric = row.metric_text ?? (row.error_reduction_percent === null ? "Not calculated" : `${row.error_reduction_percent}%`);
+    for (const text of [row.name, row.players, metric, row.decision]) {
       const cell = document.createElement("td"); cell.textContent = text; line.append(cell);
     }
     return line;
@@ -93,6 +102,12 @@ async function initialize() {
       get("execute-title").textContent = "Audit the source before a model.";
       get("execute").textContent = "Audit the local source files";
     }
+    if (description.synthetic) {
+      get("data-scope").textContent = "Synthetic geometry · No competition data";
+      get("continue").textContent = "Continue to the synthetic experiment";
+      get("execute-title").textContent = "Run the synthetic counterexample.";
+      get("execute").textContent = "Generate and measure the fixed fixtures";
+    }
     get("read-plan").disabled = false;
     get("read-plan").onclick = () => stage(1);
     get("check").onclick = () => busy(get("check"), async () => {
@@ -106,7 +121,9 @@ async function initialize() {
       list("fixture-checks", fixture.checks);
       get("fixture-scope").textContent = fixture.scope;
       get("fixture-result").hidden = false; get("continue").hidden = false;
-      get("case-status").textContent = "The synthetic checks pass. Real-data checks still apply.";
+      get("case-status").textContent = description.synthetic
+        ? "The checks pass. The next step also uses synthetic data."
+        : "The synthetic checks pass. Real-data checks still apply.";
     });
     get("continue").onclick = () => stage(2);
     get("execute").onclick = () => busy(get("execute"), async () => {

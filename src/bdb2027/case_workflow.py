@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from bdb2027.interior_line_study import run_interior_line
 from bdb2027.opportunity_study import run_participation
 from bdb2027.pedigree import audit_pedigree
+from bdb2027.pose_study import pose_summary, run_pose_study
 from bdb2027.study_runner import PROJECT_ROOT, _digest, _json_digest
 
 CATALOG = PROJECT_ROOT / "docs/experiment-catalog.json"
@@ -21,7 +22,10 @@ def execute_case(kind, root, execution_id, fixture, output=OUTPUT, recruiting_so
     folder = output / execution_id
     folder.mkdir(parents=True, exist_ok=True)
     case = catalog()["cases"][kind]
-    if kind == "opportunity":
+    if kind == "pose":
+        report = run_pose_study(folder / "calculation")
+        summary = pose_summary(report)
+    elif kind == "opportunity":
         report, _ = run_participation(root, folder / "calculation")
         result = report["results"][0]
         supported = result["supported"]
@@ -112,6 +116,9 @@ def execute_case(kind, root, execution_id, fixture, output=OUTPUT, recruiting_so
     }
     if kind == "pedigree":
         public["reproduce"] += " --output outputs/pedigree --download"
+    if kind == "pose":
+        public["reproduce"] = 'PYTHONPATH=src python -m bdb2027.pose_study --output outputs/pose'
+        public["evidence_scope"] = "Synthetic geometry only. No competition data, football effect, or agent-reliability estimate."
     public["evidence_sha256"] = _json_digest(public)
     (folder / "evidence.json").write_text(json.dumps(public, indent=2, allow_nan=False) + "\n")
     return public

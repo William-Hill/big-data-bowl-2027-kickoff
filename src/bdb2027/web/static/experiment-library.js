@@ -1,4 +1,5 @@
 const videos = [
+  ["pose", "Inspect a missing movement peak.", "A synthetic pose lesson. No competition data or football finding."],
   ["promo", "Preview the workshop.", "A promotional excerpt under 30 seconds."],
   ["workshop", "Watch the complete demonstration.", "Five platform walkthroughs in sequence."],
   ["opportunity", "Define chances to play.", "A supported result with a narrow football claim."],

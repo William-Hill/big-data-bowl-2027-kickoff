@@ -14,12 +14,12 @@ from bdb2027.study_runner import _json_digest
 from bdb2027.web.app import create_app
 
 
-@pytest.mark.parametrize("kind", ["opportunity", "interior", "pedigree"])
+@pytest.mark.parametrize("kind", ["opportunity", "interior", "pedigree", "pose"])
 def test_real_workflow_calls_and_private_evidence(tmp_path, monkeypatch, kind):
     if kind == "pedigree":
         pytest.importorskip("pyarrow")
         _check_pedigree(tmp_path)
-    else:
+    elif kind != "pose":
         raw = write_interior_line_fixture(tmp_path)
         with (raw / "combine_results.csv").open() as stream:
             rows = list(csv.DictReader(stream))
@@ -44,6 +44,10 @@ def test_real_workflow_calls_and_private_evidence(tmp_path, monkeypatch, kind):
         assert report["summary"]["decision"] == "Exploratory support"
     elif kind == "pedigree":
         assert report["summary"]["metrics"][-1][1] == "None checked"
+    elif kind == "pose":
+        assert report["summary"]["decision"] == "Synthetic counterexample passes"
+        assert report["summary"]["metrics"][0][1] == 24
+        assert report["manifest"]["data_origin"].startswith("Generated fictional")
     assert client.post(f"/api/cases/{kind}/run/{token}").status_code == 409
     download = client.get(f"/api/cases/evidence/{token}")
     assert download.json() == report
