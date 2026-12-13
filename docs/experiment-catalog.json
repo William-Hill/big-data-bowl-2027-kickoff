@@ -1,0 +1,61 @@
+{
+  "process": [
+    {"stage": "Specify", "osemn": "Before OSEMN", "work": "Define the question, population, outcome, baseline, and decision rules.", "artifact": "A fixed analysis plan."},
+    {"stage": "Obtain and define", "osemn": "Obtain", "work": "Identify the sources, units, keys, dates, and permitted use.", "artifact": "Input hashes and a data contract."},
+    {"stage": "Check and build", "osemn": "Scrub", "work": "Test known answers. Check joins, missing values, and exclusions.", "artifact": "Synthetic checks and a cohort report."},
+    {"stage": "Compare", "osemn": "Explore and Model", "work": "Use the same players and keep test-class outcomes outside model fitting.", "artifact": "Predictions, uncertainty, and every planned result."},
+    {"stage": "Review", "osemn": "iNterpret", "work": "Separate a data error, a sample limit, and an unsupported football claim.", "artifact": "A decision with football and data limits."},
+    {"stage": "Preserve", "osemn": "Across OSEMN", "work": "Save the configuration, source version, checks, and reproduction command.", "artifact": "An evidence file and a recording receipt."}
+  ],
+  "history": [
+    {"name": "Initial route scan", "hypothesis": "Speed through a route break relates to NFL separation.", "analysis": "Inspect six drills and compare correlations.", "sample": "Selected examples: 31 and 28 receivers.", "result": "Exploratory leads only. Later fixed tests replace the early claims.", "lesson": "Record prior exposure. Keep selected examples separate from validation.", "link": "/study.html"},
+    {"name": "Fixed turn-speed test", "hypothesis": "Comeback turn speed adds information beyond forty time.", "analysis": "Compare the same receivers. Exclude each player from fitting. Repeat with a stricter play rule.", "sample": "62 receivers; 55 in the sensitivity check.", "result": "Unsupported. Adjusted r = -0.098; interval -0.342 to +0.157. Error: 0.326 to 0.324 yards.", "lesson": "A small error change does not establish a useful signal.", "link": "/study.html"},
+    {"name": "Bounded movement search", "hypothesis": "A planned movement feature predicts separation, get-off, or pressure protection beyond forty time.", "analysis": "Preserve 69 candidates. Use a fixed player split and correct for multiple comparisons.", "sample": "29 evaluable comparisons; 40 lack enough players. Player counts vary by candidate.", "result": "No candidate qualifies. Every evaluable adjusted interval includes zero. Reserved outcomes remain unevaluated.", "lesson": "Keep the complete search ledger. Do not report only the best-looking result.", "link": null},
+    {"name": "Vertical jump and receiving", "hypothesis": "Vertical jump improves rookie receiving production predictions beyond draft position.", "analysis": "Compare yards per route on the same receivers. Exclude each draft class from fitting.", "sample": "52 receivers and 13,119 routes; 43 receivers in the stricter check.", "result": "Unsupported. Error falls 1.2%, below the planned 5%. The stricter check worsens error.", "lesson": "Correct data and code can produce an unsupported football claim.", "link": "/athleticism.html"},
+    {"name": "Draft position and chances to play", "hypothesis": "Earlier picks receive more rookie chances to play.", "analysis": "Predict recorded pass-play appearances from position, then add draft pick.", "sample": "328 players and 71,801 appearances.", "result": "Exploratory support. Error falls 11.57%. Defensive-line error increases.", "lesson": "Define opportunity separately from performance.", "link": "/case-lab.html?case=opportunity"},
+    {"name": "Other opportunity predictors", "hypothesis": "Forty time or the college-production score adds information beyond draft pick.", "analysis": "Use two additional fixed comparisons in the same family.", "sample": "278 players for forty time; 327 for the college score.", "result": "Neither passes. Error falls 1.32% and 1.49%, respectively.", "lesson": "An association alone does not establish better predictions.", "link": "/case-lab.html?case=opportunity"},
+    {"name": "Shuttle time and pass protection", "hypothesis": "Faster guards and centers allow pressure less often, beyond draft pick.", "analysis": "Require known pressure flags, rookie seasons, and guard or center alignment.", "sample": "18 players and 7,742 plays; 16 players in the stricter check.", "result": "Too few players. The plan requires 30, so the model comparison does not run.", "lesson": "The number of plays does not replace the number of players.", "link": "/case-lab.html?case=interior"},
+    {"name": "Pedigree source audit", "hypothesis": "Future question: do school and recruiting history add prediction value?", "analysis": "Audit identities and assessment stages before a performance test.", "sample": "510 NFL players; 47,984 recruiting rows; four selected source checks.", "result": "403 single candidates, 49 multiple candidates, 58 unmatched. Two pilot profiles have source conflicts.", "lesson": "Keep high-school, junior-college, and transfer assessments separate. No performance hypothesis was tested.", "link": "/case-lab.html?case=pedigree"}
+  ],
+  "cases": {
+    "opportunity": {
+      "title": "Do earlier picks get more chances to play?",
+      "kind": "Exploratory experiment",
+      "population": "Drafted players in five position groups with recorded rookie pass-play appearances.",
+      "outcome": "The number of eligible pass plays in the rookie season.",
+      "baseline": "Position group. The second model adds draft pick.",
+      "contract": "Use regular-season pass plays, the correct side of the ball, and known player and game keys. Missing records do not mean zero chances.",
+      "analysis": "Exclude each draft class from fitting. Keep the same players in each model comparison. Retain all three planned predictors.",
+      "decision": "Require 30 players, the predicted direction, at least 5% lower error, positive uncertainty bounds, and improvement in each class.",
+      "module": "bdb2027.opportunity_study",
+      "limits": ["Playing time reflects coaching, health, and roster depth.", "The supplied records do not cover every NFL player or appearance.", "This dataset was inspected before the plan. The result remains exploratory."],
+      "plan_file": "opportunity-plan.json"
+    },
+    "interior": {
+      "title": "Do quicker feet help protect the quarterback?",
+      "kind": "Exploratory experiment",
+      "population": "Drafted rookie guards and centers with a short-shuttle measurement.",
+      "outcome": "Pressures allowed per 100 eligible pass-protection plays.",
+      "baseline": "Draft pick and position. The second model adds shuttle time.",
+      "contract": "Require guard or center alignment, a pass play, no route, and an explicit pressure flag. Keep missing flags outside the rate.",
+      "analysis": "Require 100 plays per player. Repeat with 200. Compare draft classes only if the sample meets the plan.",
+      "decision": "Require at least 30 players before a model comparison.",
+      "module": "bdb2027.interior_line_study",
+      "limits": ["Quarterback timing and protection assignments affect pressure allowed.", "Missing measurements and play records reduce the sample.", "Alignment is a proxy for a pass-protection assignment. Human football review remains pending."],
+      "plan_file": "interior-line-plan.json"
+    },
+    "pedigree": {
+      "title": "Which version of a recruit rating do we have?",
+      "kind": "Source audit; no performance test",
+      "population": "The 510-player source and public recruiting classes from 2010 through 2022.",
+      "outcome": "Candidate identities, missing fields, and conflicts with four sourced profiles.",
+      "baseline": "Check the source before selecting a performance model.",
+      "contract": "Keep the source, assessment year, and recruit type. A name match does not establish identity. Missing stars remain missing.",
+      "analysis": "Read the local source files again. Preserve every candidate. Compare the selected profiles with their source records.",
+      "decision": "Keep every candidate outside the model until identity and assessment-stage review.",
+      "module": "bdb2027.pedigree",
+      "limits": ["A final college does not describe the whole development path.", "The bulk files omit recruit type. Their ratings can describe different stages.", "Four selected checks cannot estimate the error rate of the whole source."],
+      "plan_file": "pedigree-pilot.json"
+    }
+  }
+}
