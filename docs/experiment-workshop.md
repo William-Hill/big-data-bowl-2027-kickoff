@@ -52,6 +52,8 @@ General agent reliability needs separate repeated tasks and independently verifi
 
 ## Demonstration sequence
 
+For a short synthetic walkthrough, use the [receiver turn-speed vs. 40-time demo](receiver-turn-speed-demo.md).
+
 1. Open `/experiment-library.html`.
 2. Use the catalog to distinguish an experiment, a search, an illustration, and a source audit.
 3. Show `/study.html` for the sensor question and measurement limits.

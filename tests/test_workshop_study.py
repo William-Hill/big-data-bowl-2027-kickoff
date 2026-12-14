@@ -13,24 +13,11 @@ from bdb2027.study import compare_players
 from bdb2027.study_inputs import build_cohort
 from bdb2027.study_runner import read_plan, run_study
 from bdb2027.web.app import create_app
-
-
-def synthetic_players():
-    """Return independent predictors and an exactly linear outcome."""
-    rows = []
-    for index in range(24):
-        forty = 4.3 + (index % 6) * 0.08
-        feature = 2.0 + (index // 6) * 0.6
-        rows.append({
-            "nfl_id": str(index + 1), "forty": forty, "feature": feature,
-            "separation": 1 + 0.5 * forty + 0.7 * feature,
-            "plays": 24, "position": "WR",
-        })
-    return rows
+from bdb2027.workshop_fixture import synthetic_receivers, write_receiver_fixture
 
 
 def test_added_signal_reduces_error_for_the_same_held_out_players():
-    result = compare_players(synthetic_players())
+    result = compare_players(synthetic_receivers())
     assert result["n"] == 24
     assert result["feature_correlation"]["n"] == result["forty_correlation"]["n"] == 24
     assert result["partial_correlation"]["r"] == pytest.approx(1)
@@ -52,7 +39,7 @@ def test_partial_correlation_and_interval_match_an_orthogonal_example():
 
 
 def test_absent_measurements_are_not_replaced_by_zero():
-    rows = synthetic_players()
+    rows = synthetic_receivers()
     rows[0]["forty"] = None
     rows[1]["feature"] = None
     rows[2]["plays"] = 2
@@ -63,21 +50,21 @@ def test_absent_measurements_are_not_replaced_by_zero():
 
 
 def test_duplicate_player_join_fails_instead_of_inflating_the_sample():
-    rows = synthetic_players()
+    rows = synthetic_receivers()
     with pytest.raises(ValueError, match="unique"):
         compare_players(rows + [rows[0]])
 
 
 @pytest.mark.parametrize("key,value", [("forty", 0), ("feature", float("inf")), ("separation", -1)])
 def test_invalid_measurements_fail_the_contract(key, value):
-    rows = synthetic_players()
+    rows = synthetic_receivers()
     rows[0][key] = value
     with pytest.raises(ValueError):
         compare_players(rows)
 
 
 def test_collinear_feature_cannot_produce_an_incremental_claim():
-    rows = synthetic_players()
+    rows = synthetic_receivers()
     for row in rows:
         row["feature"] = row["forty"] * 2
     result = compare_players(rows)
@@ -94,7 +81,7 @@ def test_empty_cohort_is_an_explicit_inconclusive_result():
 
 
 def test_held_out_outcome_does_not_affect_its_own_prediction():
-    rows = synthetic_players()
+    rows = synthetic_receivers()
     first = compare_players(rows)
     changed = deepcopy(rows)
     changed[0]["separation"] += 100
@@ -113,56 +100,21 @@ def _write_csv(path, columns, rows):
 
 
 @pytest.fixture
-def study_root(bdb2027_data_root):
-    """Replace fixture tables with a synthetic receiver cohort."""
-    raw = bdb2027_data_root / "raw/bdb2027"
-    rows = synthetic_players()
-    _write_csv(raw / "players.csv", ["nfl_id", "nfl_position", "draft_year"], [
-        {"nfl_id": row["nfl_id"], "nfl_position": "WR", "draft_year": 2023} for row in rows
-    ])
-    _write_csv(raw / "combine_results.csv", ["nfl_id", "forty", "draft_year"], [
-        {"nfl_id": row["nfl_id"], "forty": row["forty"], "draft_year": 2023} for row in rows
-    ])
-    _write_csv(raw / "games.csv", ["game_id", "season", "season_type"], [
-        {"game_id": "game", "season": 2023, "season_type": "REG"},
-        {"game_id": "preseason", "season": 2023, "season_type": "PRE"},
-    ])
-    frames = []
-    for row in rows:
-        for index, heading in enumerate([0, 0, 45, 90, 90]):
-            frames.append({
-                "nfl_id": row["nfl_id"], "event_id": "combine", "drill_name": "COMEBACK_ROUTE_RIGHT",
-                "attempt": 1, "time": index / 10, "s": row["feature"], "dir": heading,
-                "entity_type": "PLAYER", "draft_year": 2023, "x": index, "y": index,
-            })
-    _write_csv(raw / "combine_tracking.csv", list(frames[0]), frames)
-    plays = []
-    for row in rows:
-        for index in range(24):
-            plays.append({
-                "nfl_id": row["nfl_id"], "game_id": "game", "play_id": index,
-                "team_abbr": "A", "possession_team": "A", "pass_result": "C",
-                "play_nullified_by_penalty": "N", "route_ran": "IN",
-                "separation_at_pass_forward": row["separation"],
-            })
-    plays += [
-        {**plays[0], "play_id": "penalty", "play_nullified_by_penalty": "Y", "separation_at_pass_forward": 99},
-        {**plays[0], "play_id": "run", "pass_result": "NA", "separation_at_pass_forward": 99},
-        {**plays[0], "play_id": "no-route", "route_ran": "NA", "separation_at_pass_forward": 99},
-        {**plays[0], "play_id": "defense", "possession_team": "B", "separation_at_pass_forward": 99},
-        {**plays[0], "play_id": "no-separation", "separation_at_pass_forward": ""},
-        {**plays[0], "play_id": "penalty-no-route", "play_nullified_by_penalty": "Y", "route_ran": "NA"},
-        {**plays[0], "game_id": "preseason", "separation_at_pass_forward": 99},
-    ]
-    _write_csv(raw / "player_play.csv", list(plays[0]), plays)
-    return bdb2027_data_root
+def study_root(tmp_path):
+    write_receiver_fixture(tmp_path)
+    return tmp_path
+
+
+def test_receiver_fixture_does_not_overwrite_existing_inputs(study_root):
+    with pytest.raises(FileExistsError):
+        write_receiver_fixture(study_root)
 
 
 def test_pipeline_excludes_ineligible_plays_and_matches_known_answers(study_root):
     rows, diagnostics = build_cohort(study_root, read_plan())
     assert len(rows) == 24
     actual = {row["nfl_id"]: row for row in rows}
-    for expected in synthetic_players():
+    for expected in synthetic_receivers():
         row = actual[expected["nfl_id"]]
         assert row["plays"] == 24
         assert row["feature"] == pytest.approx(expected["feature"])
