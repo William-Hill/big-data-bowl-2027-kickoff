@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" width="680" height="220" role="img" aria-labelledby="title description">
+  <title id="title">Lower held-out error with turn speed on synthetic fixtures</title>
+  <desc id="description">The same 24 synthetic receivers enter both models. The baseline has 0.459 yards of mean absolute error, while adding turn speed has less than 0.001 yards. The fixture encodes this signal.</desc>
+  <rect width="680" height="220" rx="10" fill="#fafafa"/>
+  <g fill="#17252e" font-family="system-ui, sans-serif">
+    <text x="24" y="34" font-size="19" font-weight="700">Held-out error drops on the known-answer fixture</text>
+    <text x="24" y="57" font-size="13">Same 24 synthetic receivers · Lower is better</text>
+    <text x="24" y="102" font-size="14">40 time only</text>
+    <text x="24" y="142" font-size="14">40 time + turn speed</text>
+  </g>
+  <path d="M204 78v87h350 M274 78v87 M344 78v87 M414 78v87 M484 78v87 M554 78v87" fill="none" stroke="#b5bfc4"/>
+  <rect x="204" y="84" width="321.22" height="25" rx="2" fill="#00679a"/>
+  <circle cx="204" cy="137" r="4" fill="#934a0a"/>
+  <g fill="#17252e" font-family="system-ui, sans-serif">
+    <text x="534" y="102" font-size="14" font-weight="600">0.459</text>
+    <text x="214" y="142" font-size="14" font-weight="600">&lt;0.001</text>
+    <g text-anchor="middle" font-size="12">
+      <text x="204" y="183">0.0</text><text x="274" y="183">0.1</text><text x="344" y="183">0.2</text>
+      <text x="414" y="183">0.3</text><text x="484" y="183">0.4</text><text x="554" y="183">0.5</text>
+      <text x="379" y="203" font-weight="600">Leave-one-player-out MAE (yards)</text>
+    </g>
+  </g>
+</svg>
